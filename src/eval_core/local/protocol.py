@@ -36,8 +36,11 @@ def profiles() -> dict[str, dict[str, Any]]:
 
 
 def identity(profile: str) -> str:
+    """`repo_id@revision`. A profile that adds a trained loop to those weights also names the loop's
+    tensor file, so that it cannot be mistaken for its parent or for another loop."""
     data = profiles()[profile]
-    return f"{data['repo_id']}@{data['revision']}"
+    loop = f"+loop@{data['loop_sha256'][:16]}" if "loop_sha256" in data else ""
+    return f"{data['repo_id']}@{data['revision']}{loop}"
 
 
 def integer(value: Any, name: str, low: int, high: int) -> int:
