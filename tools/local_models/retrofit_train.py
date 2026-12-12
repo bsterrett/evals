@@ -6,6 +6,7 @@
   falling    exit with 0 if a run's held-out loss is still falling, and with 3 if it is not
   measure    loss by number of passes through the runner: parent, untrained loop, trained loop
   summarize  write the compact, tracked summary of a directory of run records
+  profile    print the profiles.json entry that lets the worker and benchmark runner load a saved loop
 
 `train` holds the GPU lock for one segment of at most `--minutes` and then
 exits, so other GPU jobs can take a turn. Run it again with the same settings to
@@ -295,6 +296,30 @@ def measure(args) -> None:
     print(f"Saved {destination}", flush=True)
 
 
+def profile_entry(args) -> None:
+    """Print the profiles.json entry that names a saved loop, so that the worker and the benchmark
+    runner can load it by name. The entry is added to the file by hand."""
+    from recurrent_retrofit import training
+    root, folder = args.root.resolve(), args.loop.resolve()
+    _, manifest = training.load_loop(folder)
+    try:
+        relative = folder.relative_to(root)
+    except ValueError:
+        raise SystemExit(f"The loop's folder must be under the root, {root}") from None
+    parent = manifest["parent_profile"]
+    if identity(parent) != manifest["parent"]:
+        raise SystemExit(f"Profile {parent} no longer names the weights this loop was trained over")
+    settings, (start, end) = profiles()[parent], manifest["unit"]
+    name = args.name or (f"{parent}-gate-{start}-{end}-n{manifest['trained_passes']}"
+        f"-{round(manifest['tokens_seen'] / 1e6)}m")
+    entry = {"family": "gate", "environment": "retrofit", "repo_id": settings["repo_id"],
+        "revision": settings["revision"], "trained_from": parent, "loop": relative.as_posix(),
+        "loop_sha256": manifest["tensors_sha256"], "depths": list(range(1, manifest["trained_passes"] + 1)),
+        "max_total_tokens": manifest["settings"]["context"], "transformers": settings["transformers"],
+        "source_sha256": {}}
+    print(json.dumps({name: entry}, indent=2), flush=True)
+
+
 def summarize(args) -> None:
     """The compact, tracked summary of a directory holding runs' `<run>-settings.json` and
     `<run>-log.jsonl` copies and `measure` records."""
@@ -401,6 +426,12 @@ def main() -> None:
     command.add_argument("--output", type=Path, required=True)
     command.add_argument("--note", help="A caveat to store with the summary")
     command.set_defaults(handler=summarize)
+
+    command = commands.add_parser("profile", help="Print the profiles.json entry that names a saved loop")
+    command.add_argument("--loop", type=Path, required=True, help="A saved loop's folder, under the root")
+    command.add_argument("--name", help="The profile's name; default <parent>-gate-<start>-<end>-n<passes>-<millions of tokens>m")
+    command.add_argument("--root", type=Path, default=Path.home() / "llm/recurrent")
+    command.set_defaults(handler=profile_entry)
 
     args = parser.parse_args()
     args.handler(args)

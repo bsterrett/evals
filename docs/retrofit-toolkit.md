@@ -6,7 +6,8 @@ pretrained model's layers with shared weights, the training-free update rules th
 stabilize repeated passes, a benchmark runner that puts a design and its parent
 through the same items, recirculation, which feeds a deep layer's state back to a
 shallow layer across token steps, and loading a released checkpoint that was trained
-to loop.
+to loop. The sixth, trained conversions, is partly built: a trainer for a gate over a
+frozen parent, whose results load by name as checkpoints do.
 
 The toolkit is infrastructure. Building and validating it prepares for the recurrence
 research and is not part of it, so this note reports no research finding and carries
@@ -286,8 +287,8 @@ Code: [`src/recurrent_retrofit`](../src/recurrent_retrofit). `program.py` is pur
 Python and holds designs and their text form. `runner.py` installs layer programs,
 `recirculation.py` installs recirculations and `gated.py` installs gated loops.
 `reference.py` holds the four independent references used by the checks.
-`loading.py` loads pinned checkpoints, with `loopus.py` rebuilding a LoopUS one, and
-`backend.py` and `worker.py` serve them.
+`loading.py` loads pinned checkpoints, with `loopus.py` rebuilding a LoopUS one and
+`training.py` reading a saved gate, and `backend.py` and `worker.py` serve them.
 
 ## Use
 
@@ -329,6 +330,16 @@ with install(model, design):
 With a threshold, `from_spec("gated[2:27]/halt,threshold=0.6", 28, passes=8)`, pass
 whole sequences and `use_cache=False`.
 
+A gate [trained here](#training-a-gate-over-a-frozen-parent) over a frozen parent
+loads the same way, by the name of its profile, and runs only with the design of
+the layers it was trained over:
+
+```python
+model, tokenizer, info = load_parent("qwen3-1.7b-gate-2-27-n8-50m", Path.home() / "llm/recurrent")
+with install(model, from_spec("gated[2:27]", info["parent_layers"], passes=8)):
+    ...
+```
+
 Through the local worker, from PowerShell at the repository root:
 
 ```powershell
@@ -349,11 +360,20 @@ method serves the parent processed one token at a time. The LoopUS checkpoint is
 served at a fixed number of passes from 1 to 20, for example
 `-Profile qwen3-1.7b-loopus -Depth 8 -Method 'gated[2:27]'`. It is not served
 without that design or with a stopping threshold, and its requests are limited to
-1,024 tokens, the context length it was trained with.
+1,024 tokens, the context length it was trained with. A trained gate is served the
+same way at 1 to 8 passes, for example
+`-Profile qwen3-1.7b-gate-12-16-n8-10m -Depth 8 -Method 'gated[12:16]'`, also limited to
+1,024 tokens. Its identity is its parent's followed by `+loop@` and the first 16
+characters of the SHA-256 of the gate's tensor file, so a record never confuses a gate
+with its parent or with another gate.
 
 Parents are the `qwen3-1.7b`, `qwen3-4b-instruct` and `qwen3-1.7b-base` entries in
 [`profiles.json`](../src/eval_core/local/profiles.json), pinned to full revisions.
 `qwen3-1.7b-loopus` is the LoopUS checkpoint, which was trained from `qwen3-1.7b`.
+`qwen3-1.7b-gate-2-27-n8-50m` and `qwen3-1.7b-gate-12-16-n8-10m` are the two gates
+trained here over `qwen3-1.7b`. Each names its loop's folder under the root and pins
+the SHA-256 of its tensor file. The loops themselves are local only, so they load
+only on the machine that trained them.
 To install the environment and download a parent:
 
 ```powershell
@@ -1090,8 +1110,10 @@ battery is for.
   threshold of 0.6 a few sequences stop there.
 - A gated loop stops early only on whole sequences without a cache. The worker serves
   it at a fixed number of passes, and generated-answer benchmarks run that way too.
-- A gated loop needs a checkpoint trained with a gate. Only the LoopUS layout is
-  loaded, for Qwen3, and only the released 1.7B checkpoint has been tried.
+- A gated loop needs a gate that was trained: the released LoopUS checkpoint's, or one
+  [trained here](#training-a-gate-over-a-frozen-parent) over a frozen parent. Of
+  released checkpoints only the LoopUS layout is loaded, for Qwen3, and only the 1.7B
+  one has been tried.
 
 ## Planned pieces
 
@@ -1111,8 +1133,9 @@ battery is for.
 6. Trained conversions. **Built for the gate, and run twice:** a
    [trainer for a gate over a frozen parent](#training-a-gate-over-a-frozen-parent),
    with two gates trained over Qwen3-1.7B. Both took, and nearly all of their gain
-   over the parent is on the first pass, so they say nothing yet about looping.
-   Adapters, the full block and learned recirculation are not built. The
+   over the parent is on the first pass, so they say nothing yet about looping. A
+   trained gate [loads by name](#loading-a-trained-gate-by-name) in the worker and the
+   benchmark runner. Adapters, the full block and learned recirculation are not built. The
    [estimate](#estimate-for-trained-conversions) sized all four. The gated loop built
    for piece 4 is the forward pass a LoopUS-style conversion trains.
 
@@ -1304,7 +1327,7 @@ documents backward, and the two may not share a document. For `qwen3-1.7b` at co
 about 460 million Qwen tokens, where the estimate guessed 490 million GPT-2 tokens.
 Whether LoopUS packs its rows or pads them was not checked.
 
-**Use.** [`retrofit_train.py`](../tools/local_models/retrofit_train.py) has six
+**Use.** [`retrofit_train.py`](../tools/local_models/retrofit_train.py) has seven
 commands. In a WSL shell:
 
 ```bash
@@ -1316,6 +1339,7 @@ $PY train --profile qwen3-1.7b --unit 2:27 --run $RUN --tokens 10000000 --learni
 $PY falling --run $RUN                                         # exit code 0 if the held-out loss is still falling
 $PY measure --loop $RUN/loops/9994240
 $PY summarize <folder of records> --output local_models/<name>.json
+$PY profile --loop $RUN/loops/49995776                         # the profiles.json entry for a saved loop
 ```
 
 - `train` holds the GPU lock for one segment of at most `--minutes`, 45 by default,
@@ -1333,10 +1357,11 @@ $PY summarize <folder of records> --output local_models/<name>.json
   of passes from 2 up its loss is below the untrained loop's.
 - `train` checks a SHA-256 over all of the parent's tensors before and after each
   segment, and a saved loop attaches only to the parent it was trained over.
-- A trained loop is not yet a profile. `load_parent`, the worker and the benchmark
-  runner cannot load one by name until the loader has a family for it.
+- `profile --loop <folder>` prints the `profiles.json` entry that names a saved
+  loop, for adding to the file by hand. It is described
+  [below](#loading-a-trained-gate-by-name).
 
-All six were run. `train`, `falling` and `measure` ran first on the CPU, with
+The first six were run in November and `profile` in December. `train`, `falling` and `measure` ran first on the CPU, with
 `--placement cpu --precision float32` at context 64, and then on the GPU as shown. For
 layers 12 to 15, `train` also took `--batch 2 --accumulate 4`.
 
@@ -1490,4 +1515,78 @@ dataset. The parent's loss is 2.355.
   Nothing was tuned at the batch size the GPU runs use.
 - The command-line tool has no unit tests. Its commands, its stop for a run that gets
   worse and its resuming were exercised by the trials and runs above.
+
+### Loading a trained gate by name
+
+Scope: toolkit setup, built on 2026-12-12 by Claude Opus 5.5 (Claude Code).
+
+A saved loop is a 2 MB file that its unchanged parent carries, so it is named by a
+profile of the `gate` family in [`profiles.json`](../src/eval_core/local/profiles.json):
+
+- `trained_from` names the plain parent profile. The profile repeats that parent's
+  `repo_id`, `revision` and Transformers version, because those are the weights it
+  loads, and the loader refuses a profile in which they differ.
+- `loop` is the saved loop's folder, relative to the root (`~/llm/recurrent` in WSL),
+  and `loop_sha256` pins its tensor file. A folder outside the root, a tensor file
+  other than the pinned one, and a loop whose manifest names other weights are
+  refused.
+- `load_parent` loads the parent's weights in the requested precision and then
+  attaches the loop in the FP32 it was trained and saved in, as `measure` does.
+- The identity adds `+loop@` and the first 16 characters of the pinned SHA-256 to
+  the parent's, for example
+  `Qwen/Qwen3-1.7B@70d244cc...+loop@eb42929498580228+gated[2:27]`. The benchmark
+  runner therefore treats a gate and its parent as two checkpoints, and pairs them
+  with `compare --across-checkpoints`, as it does the LoopUS checkpoint.
+- Depths 1 to 8, the passes the gates were trained at, and 1,024 tokens, their
+  training context, are what the worker accepts. Either can be raised in the profile.
+
+`retrofit_train.py profile --loop <folder>` prints the entry for a saved loop, named
+`<parent>-gate-<start>-<end>-n<passes>-<millions of tokens>m` unless `--name` is
+given. Its output for the two loops trained in November is the two entries in the
+file.
+
+**What was checked.**
+
+- [`test_backend.py`](../tests/retrofit/test_backend.py) checks every `gate` profile
+  against its parent and its identity, refuses fourteen malformed profiles,
+  and that the worker refuses a gate without its gated design, with a stopping
+  threshold, or at more passes than the profile allows.
+- [`test_training.py`](../tests/retrofit/test_training.py) saves a loop on the tiny
+  model, loads it through a profile, and gets logits identical to the same loop
+  attached by hand. A profile pinning another file, a folder outside the root, and a
+  loop trained over other weights each leave the model without a gate. All 146
+  tests in `tests/retrofit` pass in WSL.
+- **On the GPU, each gate loaded by name gave the losses `measure` recorded in
+  November,** to the five decimals recorded, on the 200 science passages and the 64
+  held-out rows, at 1 and 8 passes: 2.17421 and 2.51166 at one pass and 2.15851 and
+  2.50437 at eight for the gate over layers 2 to 26, and 2.22711 and 2.57253 at one
+  pass and 2.36375 and 2.66511 at eight for the gate over layers 12 to 15. The
+  profile therefore loads the loop that was measured, and the parent it was trained
+  over.
+- **The worker served each gate at 8 passes.** A greedy 16-token continuation of
+  "The capital of France is" made 8 passes at every token, checked by the hooks,
+  with 203 and 56 layer calls a token. Both gates wrote " Paris. The capital of
+  Germany is Berlin. The capital of Italy is Rome."
+- **The benchmark runner ran each gate on OpenBookQA** at 8 passes: all 500 items,
+  batch size 1, BF16, zero-shot, as the parent's run of 2026-11-16 that it was paired
+  with. In each of the 1,575 forward passes every layer made the program's calls,
+  and `compare` required `--across-checkpoints`. The gate over layers 2 to 26 took
+  199 seconds and the one over layers 12 to 15 took 62.
+
+| Run | Plain accuracy, correct of 500 | Items gained, lost against the parent | Length-normalized, correct of 500 |
+| --- | --- | --- | --- |
+| `qwen3-1.7b`, the parent, 2026-11-16 | 140 | | 188 |
+| `qwen3-1.7b-gate-2-27-n8-50m`, `gated[2:27]`, 8 passes | 132 | 14, 22 | 188 |
+| `qwen3-1.7b-gate-12-16-n8-10m`, `gated[12:16]`, 8 passes | 117 | 18, 41 | 179 |
+
+These counts show that a gate loads, runs and still answers. They are recorded and
+not judged: one task, one run of each gate, and batch size alone moved 5 items of
+this benchmark for the 4B parent. Whether a trained gate improves its parent is
+research and needs the controls the estimate names.
+
+The compact record of the three runs, with paired counts, is
+[`gate-profile-check-20261212.json`](../local_models/gate-profile-check-20261212.json).
+The full records are local only, under
+`artifacts/runs/local-runtime/gate-profile-check-20261212/`, with the loss and
+serving check, its script and its log in `checks/` there.
 

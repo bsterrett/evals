@@ -3,10 +3,11 @@
 It follows the local worker's contract. `depth` is the number of passes over the
 repeated unit, counting the parent's own, so depth 1 is the unmodified parent.
 For a recirculation, depth 2 is the design and depth 1 is the parent processed
-one token at a time. A checkpoint trained to loop is served only with its gated
-design, at a fixed number of passes: depth 1 is then one traversal and the gate,
-not an unmodified parent.
-The worker's model identity is the checkpoint's `repo_id@revision`, followed by
+one token at a time. A checkpoint trained to loop, and a parent carrying a gate
+trained over it, are served only with their gated design, at a fixed number of
+passes: depth 1 is then one traversal and the gate, not an unmodified parent.
+The worker's model identity is the checkpoint's `repo_id@revision`, with
+`+loop@` and the start of the loop file's SHA-256 for a trained gate, followed by
 `+` and the program spec when one is given, so two designs cannot be mistaken
 for each other.
 """
@@ -45,7 +46,7 @@ class RetrofitBackend:
         design = from_spec(spec or "parent", 10**6, depth)
         from recurrent_retrofit.loading import load_parent, needs_gate
         if needs_gate(profile) != (design.kind == "gated"):
-            raise ValueError("A checkpoint trained to loop is served with its gated design, and only it is")
+            raise ValueError("A checkpoint that carries a trained gate is served with its gated design, and only it is")
         if getattr(design, "threshold", None) is not None:
             raise ValueError("The worker decodes with a cache, so it serves a gated loop at a fixed number of passes")
         self.model_id = retrofit_identity(profile, spec)
@@ -70,7 +71,7 @@ class RetrofitBackend:
             tokenizer_revision=self.settings["revision"], retrofit=self.program.describe(),
             adapter_sha256={name: hashlib.sha256((here / name).read_bytes()).hexdigest()
                 for name in ("backend.py", "gated.py", "loading.py", "loopus.py", "program.py", "recirculation.py",
-                    "runner.py", "worker.py")},
+                    "runner.py", "training.py", "worker.py")},
             dependency_versions=dict(sorted((dist.metadata["Name"], dist.version)
                 for dist in importlib.metadata.distributions() if dist.metadata["Name"])),
             deterministic_algorithms=True, allow_tf32_matmul=torch.backends.cuda.matmul.allow_tf32)

@@ -500,6 +500,46 @@ class TrainerTests(unittest.TestCase):
             served = model(input_ids=self.heldout[:1]).logits
         self.assertLess(float((served - self.by_hand(loop, self.heldout[:1], 3)).abs().max()), 1e-4)
 
+    def test_a_gate_profile_attaches_the_loop_it_pins(self):
+        from eval_core.local import protocol
+        from recurrent_retrofit import loading
+        parent = {"family": "qwen3", "repo_id": "example/parent", "revision": "0123", "transformers": "4.57.1"}
+        where = "training/runs/tiny/loops/4096"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            loop, manifest = self.saved(str(root / where))
+            gate = {**parent, "family": "gate", "trained_from": "tiny", "loop": where,
+                "loop_sha256": manifest["tensors_sha256"]}
+
+            def attached(**changed):
+                table = {"tiny": {**parent, **changed.pop("parent", {})}, "tiny-gate": {**gate, **changed}}
+                model = copy.deepcopy(self.model)
+                with mock.patch.object(loading, "profiles", lambda: table), \
+                        mock.patch.object(protocol, "profiles", lambda: table):
+                    try:
+                        return model, loading.attach_trained_gate(model, "tiny-gate", root), protocol.identity("tiny-gate")
+                    finally:
+                        self.assertEqual(hasattr(model, "gated_loop"), not changed)
+
+            model, facts, name = attached()
+            self.assertEqual(name, PARENT + "+loop@" + manifest["tensors_sha256"][:16])
+            self.assertEqual({key: facts[key] for key in ("loop", "tensors_sha256", "trained_from", "unit", "trained_passes",
+                "tokens_seen", "loop_precision")}, {"loop": where, "tensors_sha256": manifest["tensors_sha256"],
+                "trained_from": PARENT, "unit": [2, 5], "trained_passes": 4, "tokens_seen": 4096, "loop_precision": "float32"})
+            # The profile's loop computes exactly what the same loop attached by hand does.
+            by_hand = copy.deepcopy(self.model)
+            training.attach(by_hand, loop, manifest, PARENT)
+            outputs = []
+            for candidate in (model, by_hand):
+                with self.install(candidate, GatedLoop(LAYERS, *UNIT, 3)), torch.no_grad():
+                    outputs.append(candidate(input_ids=self.heldout[:2]).logits)
+            self.assertTrue(torch.equal(*outputs))
+            for label, changed in {"another loop pinned": {"loop_sha256": "0" * 64},
+                    "a folder outside the root": {"loop": "../" + where},
+                    "a loop trained over other weights": {"revision": "4567", "parent": {"revision": "4567"}}}.items():
+                with self.assertRaises(ValueError, msg=label):
+                    attached(**changed)
+
     def test_a_loop_is_attached_only_to_the_parent_it_was_trained_over(self):
         with tempfile.TemporaryDirectory() as folder:
             self.saved(folder)

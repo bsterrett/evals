@@ -21,7 +21,8 @@ def selected_family() -> str | None:
 
 
 if __name__ == "__main__":
-    if selected_family() in ("qwen3", "loopus"):
+    from recurrent_retrofit.loading import FAMILIES
+    if selected_family() in FAMILIES:
         from recurrent_retrofit.worker import main
     else:
         from eval_core.local.worker import main

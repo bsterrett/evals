@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "purpose": "Benchmark-runner validation runs; measurements for checking the tool, not findings",
+  "source_directory": "artifacts/runs/local-runtime/gate-profile-check-20261212",
+  "note": "Checks that a trained gate loads by name through its profile and runs in the benchmark runner. One task, one run per gate; the parent record is the 2026-11-16 run under the same settings. Counts are recorded, not judged.",
+  "runs": [
+    {
+      "record": "gate-12-16-fixed8-openbookqa.json",
+      "record_sha256": "9d27581d98b0b7022c063fc7edb61cf9255cb5d659f9226c3f174d3facd4be95",
+      "model": "Qwen/Qwen3-1.7B@70d244cc86ccca08cf5af4e1e306ecf908b1ad5e+loop@3def44c86d6aa4ad+gated[12:16]",
+      "design": "gated[12:16]",
+      "passes": 8,
+      "settings": {
+        "tasks": [
+          "openbookqa"
+        ],
+        "fewshot": null,
+        "limit": null,
+        "batch_size": 1,
+        "chat_template": false,
+        "precision": "bfloat16",
+        "seed": null,
+        "max_length": null,
+        "rolling_context": null
+      },
+      "datasets": {
+        "openbookqa": {
+          "dataset": "allenai/openbookqa",
+          "revision": "388097ea7776314e93a529163e0fea805b8a6454"
+        }
+      },
+      "harness": {
+        "lm_eval": "0.4.11",
+        "datasets": "4.8.5",
+        "random_seed": 0,
+        "numpy_seed": 1234,
+        "torch_seed": 1234,
+        "fewshot_seed": 1234
+      },
+      "executed": {
+        "forward_passes": 1575,
+        "layer_calls_per_forward": 56,
+        "a_forward_pass_is": "one call of the model",
+        "every_layer_matched_the_program": true
+      },
+      "seconds": 62.1,
+      "peak_allocated_GiB": 3.3,
+      "completed_at": "2026-12-12T22:37:08.781103+00:00",
+      "versions": {
+        "torch": "2.9.1+cu128",
+        "transformers": "4.57.1",
+        "accelerate": "1.11.0",
+        "safetensors": "0.6.2",
+        "huggingface-hub": "0.36.0"
+      },
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "groups": {},
+      "tasks": {
+        "openbookqa": {
+          "scores": {
+            "acc,none": 0.234,
+            "acc_stderr,none": 0.018952741564893755,
+            "acc_norm,none": 0.358,
+            "acc_norm_stderr,none": 0.021461434862859133
+          },
+          "items_run": 500,
+          "correct": {
+            "acc": 117,
+            "acc_norm": 179
+          },
+          "prompts_sha256": "6c01e12c50967850ac8c93c2f435d13344c35988805091b942ff3624d05ecb00"
+        }
+      }
+    },
+    {
+      "record": "gate-2-27-fixed8-openbookqa.json",
+      "record_sha256": "313fc8c14e6be1d03d6457e613676fd5e3308dcdd4eb194395b898db6b0a6f05",
+      "model": "Qwen/Qwen3-1.7B@70d244cc86ccca08cf5af4e1e306ecf908b1ad5e+loop@eb42929498580228+gated[2:27]",
+      "design": "gated[2:27]",
+      "passes": 8,
+      "settings": {
+        "tasks": [
+          "openbookqa"
+        ],
+        "fewshot": null,
+        "limit": null,
+        "batch_size": 1,
+        "chat_template": false,
+        "precision": "bfloat16",
+        "seed": null,
+        "max_length": null,
+        "rolling_context": null
+      },
+      "datasets": {
+        "openbookqa": {
+          "dataset": "allenai/openbookqa",
+          "revision": "388097ea7776314e93a529163e0fea805b8a6454"
+        }
+      },
+      "harness": {
+        "lm_eval": "0.4.11",
+        "datasets": "4.8.5",
+        "random_seed": 0,
+        "numpy_seed": 1234,
+        "torch_seed": 1234,
+        "fewshot_seed": 1234
+      },
+      "executed": {
+        "forward_passes": 1575,
+        "layer_calls_per_forward": 203,
+        "a_forward_pass_is": "one call of the model",
+        "every_layer_matched_the_program": true
+      },
+      "seconds": 199.4,
+      "peak_allocated_GiB": 3.34,
+      "completed_at": "2026-12-12T22:35:59.668448+00:00",
+      "versions": {
+        "torch": "2.9.1+cu128",
+        "transformers": "4.57.1",
+        "accelerate": "1.11.0",
+        "safetensors": "0.6.2",
+        "huggingface-hub": "0.36.0"
+      },
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "groups": {},
+      "tasks": {
+        "openbookqa": {
+          "scores": {
+            "acc,none": 0.264,
+            "acc_stderr,none": 0.01973288558592215,
+            "acc_norm,none": 0.376,
+            "acc_norm_stderr,none": 0.02168382753928621
+          },
+          "items_run": 500,
+          "correct": {
+            "acc": 132,
+            "acc_norm": 188
+          },
+          "prompts_sha256": "6c01e12c50967850ac8c93c2f435d13344c35988805091b942ff3624d05ecb00"
+        }
+      }
+    },
+    {
+      "record": "parent-openbookqa.json",
+      "record_sha256": "739cb48f689fb1a54f81564654038de37dad1108bf16141977d1a91364ef07a4",
+      "model": "Qwen/Qwen3-1.7B@70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "design": null,
+      "passes": 1,
+      "settings": {
+        "tasks": [
+          "openbookqa"
+        ],
+        "fewshot": null,
+        "limit": null,
+        "batch_size": 1,
+        "chat_template": false,
+        "precision": "bfloat16",
+        "seed": null,
+        "max_length": null,
+        "rolling_context": null
+      },
+      "datasets": {
+        "openbookqa": {
+          "dataset": "allenai/openbookqa",
+          "revision": "388097ea7776314e93a529163e0fea805b8a6454"
+        }
+      },
+      "harness": {
+        "lm_eval": "0.4.11",
+        "datasets": "4.8.5",
+        "random_seed": 0,
+        "numpy_seed": 1234,
+        "torch_seed": 1234,
+        "fewshot_seed": 1234
+      },
+      "executed": null,
+      "seconds": 36.2,
+      "peak_allocated_GiB": 3.3,
+      "completed_at": "2026-11-16T17:54:01.165834+00:00",
+      "versions": {
+        "torch": "2.9.1+cu128",
+        "transformers": "4.57.1",
+        "accelerate": "1.11.0",
+        "safetensors": "0.6.2",
+        "huggingface-hub": "0.36.0"
+      },
+      "gpu": "NVIDIA GeForce RTX 5070 Ti",
+      "groups": {},
+      "tasks": {
+        "openbookqa": {
+          "scores": {
+            "acc,none": 0.28,
+            "acc_stderr,none": 0.020099950647503192,
+            "acc_norm,none": 0.376,
+            "acc_norm_stderr,none": 0.02168382753928621
+          },
+          "items_run": 500,
+          "correct": {
+            "acc": 140,
+            "acc_norm": 188
+          },
+          "prompts_sha256": "6c01e12c50967850ac8c93c2f435d13344c35988805091b942ff3624d05ecb00"
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "parent_record": "parent-openbookqa.json",
+      "design_record": "gate-12-16-fixed8-openbookqa.json",
+      "parent_model": "Qwen/Qwen3-1.7B@70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "design": "gated[12:16]",
+      "passes": 8,
+      "the_two_runs_use_different_checkpoints": true,
+      "tasks": {
+        "openbookqa": {
+          "acc": {
+            "metric": "acc",
+            "items": 500,
+            "both": 99,
+            "parent_only": 41,
+            "design_only": 18,
+            "neither": 342,
+            "parent_correct": 140,
+            "design_correct": 117,
+            "parent_score": 0.28,
+            "design_score": 0.234,
+            "difference": -0.046
+          },
+          "acc_norm": {
+            "metric": "acc_norm",
+            "items": 500,
+            "both": 159,
+            "parent_only": 29,
+            "design_only": 20,
+            "neither": 292,
+            "parent_correct": 188,
+            "design_correct": 179,
+            "parent_score": 0.376,
+            "design_score": 0.358,
+            "difference": -0.018
+          }
+        }
+      }
+    },
+    {
+      "parent_record": "parent-openbookqa.json",
+      "design_record": "gate-2-27-fixed8-openbookqa.json",
+      "parent_model": "Qwen/Qwen3-1.7B@70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "design": "gated[2:27]",
+      "passes": 8,
+      "the_two_runs_use_different_checkpoints": true,
+      "tasks": {
+        "openbookqa": {
+          "acc": {
+            "metric": "acc",
+            "items": 500,
+            "both": 118,
+            "parent_only": 22,
+            "design_only": 14,
+            "neither": 346,
+            "parent_correct": 140,
+            "design_correct": 132,
+            "parent_score": 0.28,
+            "design_score": 0.264,
+            "difference": -0.016
+          },
+          "acc_norm": {
+            "metric": "acc_norm",
+            "items": 500,
+            "both": 173,
+            "parent_only": 15,
+            "design_only": 15,
+            "neither": 297,
+            "parent_correct": 188,
+            "design_correct": 188,
+            "parent_score": 0.376,
+            "design_score": 0.376,
+            "difference": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "token_by_token_pairs": []
+}

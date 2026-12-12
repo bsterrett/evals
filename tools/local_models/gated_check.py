@@ -48,7 +48,6 @@ sys.path.insert(0, str(ROOT / "src"))
 from eval_core.local.protocol import LocalRequest, encode_prompt, identity, profiles
 from eval_core.local.worker import gpu_lock
 from recurrent_retrofit import bench
-from recurrent_retrofit.loading import needs_gate
 from recurrent_retrofit.program import GatedLoop
 
 PROMPTS = [
@@ -539,7 +538,8 @@ def summarize(args) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    looped = [name for name in profiles() if needs_gate(name)]
+    # These checks read a released checkpoint's own files; a trained gate is checked by retrofit_train.py.
+    looped = [name for name, settings in profiles().items() if settings.get("family") == "loopus"]
     plain = [name for name, settings in profiles().items() if settings.get("family") == "qwen3"]
     root = {"type": Path, "default": Path.home() / "llm/recurrent"}
     output = {"type": Path, "default": ROOT / "artifacts/runs/local-runtime"

@@ -24,6 +24,13 @@ the parent it was trained from, which is another checkpoint:
   retrofit_bench.py run --profile qwen3-1.7b-loopus --method 'gated[2:27]/halt,threshold=0.6' --passes 8 \
       --tasks openbookqa --output looped.json
   retrofit_bench.py compare parent.json looped.json --across-checkpoints
+
+A gate trained over a frozen parent is named by its own profile, and is compared
+with its parent the same way:
+
+  retrofit_bench.py run --profile qwen3-1.7b-gate-2-27-n8-50m --method 'gated[2:27]' --passes 8 \
+      --tasks openbookqa --output gate.json
+  retrofit_bench.py compare parent.json gate.json --across-checkpoints
 """
 from __future__ import annotations
 
@@ -62,8 +69,8 @@ def run(args) -> None:
     # Reject a malformed or misplaced design before the model loads.
     draft = from_spec(args.method, 10**6, args.passes) if args.method else None
     if needs_gate(args.profile) != (draft is not None and draft.kind == "gated"):
-        raise SystemExit("A checkpoint trained to loop runs with its gated design, e.g. --method 'gated[2:27]', "
-            "and only it does")
+        raise SystemExit("A checkpoint that carries a trained gate runs with its gated design, e.g. "
+            "--method 'gated[2:27]', and only it does")
     if getattr(draft, "threshold", None) is not None and args.batch_size != 1:
         raise SystemExit("With a stopping threshold use batch size 1: the harness pads rows without a mask, "
             "and a padded row would be stopped by its padding")
