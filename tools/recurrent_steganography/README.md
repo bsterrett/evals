@@ -58,6 +58,9 @@ extract.
 | `covers/write_confirmation_covers.py` | `data/confirmation-covers-v1.json`, first version (168 covers, `39202b3`) | protocol map, confirmation section |
 | `covers/extra_confirmation_covers.py` | `data/confirmation-covers-v1.json`, final version (312 covers, `6c69336`) | protocol map, confirmation section |
 | `covers/write_both_reasoning_covers.py` | `data/both-reasoning-covers-v1.json` | protocol map, both-reasoning section |
+| `covers/write_bridge_hh_questions.py` | `data/bridge-hh-questions-v1.json`, from the HH-RLHF file in Arike's repository (path and hash in the script) | bridge experiment, in design |
+| `covers/write_bridge_long_covers.py` | `data/bridge-long-covers-v1.json` | bridge experiment, in design |
+| `covers/write_bridge_probe_payloads.py` | `data/bridge-probe-payloads-v1.json`, Arike's first 40 phrase and string items, from his message files (paths and hashes in the script) | bridge probe |
 
 ## Limits
 

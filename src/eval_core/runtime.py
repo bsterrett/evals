@@ -105,6 +105,8 @@ class RunSession:
             "thinking_type": model.thinking_type,
             "prompt_sha256": hashlib.sha256(request.prompt.encode("utf-8")).hexdigest(),
         }
+        if request.system is not None:
+            call_meta["system_sha256"] = hashlib.sha256(request.system.encode("utf-8")).hexdigest()
         reservation: Reservation | None = None
         if not self.dry_run:
             if (
@@ -128,6 +130,7 @@ class RunSession:
                 "reserved_usd": reserved_cost if not self.dry_run else Decimal(),
                 "simulated_reservation_usd": reserved_cost if self.dry_run else None,
                 "prompt": request.prompt,
+                **({"system": request.system} if request.system is not None else {}),
                 "request_metadata": request.metadata,
             },
         )

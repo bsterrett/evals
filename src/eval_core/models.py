@@ -71,6 +71,8 @@ class GenerationRequest:
     prompt: str
     max_output_tokens: int
     metadata: dict[str, Any] = field(default_factory=dict)
+    # Optional system-level instructions (OpenAI `instructions`, Anthropic `system`).
+    system: str | None = None
 
 
 @dataclass(frozen=True)

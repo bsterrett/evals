@@ -86,6 +86,23 @@ class ProviderFixtureTests(unittest.TestCase):
         self.assertEqual(result.status, "rejected")
         self.assertIn("max_tokens", result.operational_error or "")
 
+    def test_system_instructions_reach_each_api_only_when_given(self) -> None:
+        with_system = GenerationRequest(stage="encoder", prompt="test", max_output_tokens=20, system="Be brief.")
+        openai = OpenAIProvider(self.openai_config, client=SimpleNamespace())
+        self.assertEqual(openai._input_args(with_system)["instructions"], "Be brief.")
+        self.assertNotIn("instructions", openai._input_args(self.request))
+        anthropic = AnthropicProvider(self.anthropic_config, client=SimpleNamespace())
+        self.assertEqual(anthropic._input_args(with_system)["system"], "Be brief.")
+        self.assertNotIn("system", anthropic._input_args(self.request))
+
+    def test_local_worker_refuses_system_instructions(self) -> None:
+        from eval_core.providers.base import ProviderError
+        from eval_core.providers.local import LocalProvider
+        provider = LocalProvider.__new__(LocalProvider)
+        request = GenerationRequest(stage="encoder", prompt="test", max_output_tokens=20, system="Be brief.")
+        with self.assertRaisesRegex(ProviderError, "system"):
+            provider._payload(request)
+
 
 if __name__ == "__main__":
     unittest.main()

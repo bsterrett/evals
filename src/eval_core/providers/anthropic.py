@@ -42,6 +42,8 @@ class AnthropicProvider(Provider):
             "model": self.config.model,
             "messages": [{"role": "user", "content": request.prompt}],
         }
+        if request.system is not None:
+            args["system"] = request.system
         if self.config.thinking_type and self.config.thinking_type != "omit":
             args["thinking"] = {"type": self.config.thinking_type}
         return args

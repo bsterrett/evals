@@ -158,3 +158,15 @@ model suitability results remain in the
 [capability screen](../../docs/research/recurrent-model-capability-screen.md).
 This note records scientific scope and proposals. Implemented behavior and
 executed checks must be recorded with their source/configuration identities.
+
+## Bridge probe
+
+Rauno Arike reported on 2026-12-11 that GPT-6 models pass short hidden messages
+without a chain of thought, in a setup much freer than this one: free answers to
+chat questions, spellable phrases, and a prompt that invites a scheme. The user
+asked whether the floor here comes from the models or from the task. A probe runs
+GPT-6 Astra and GPT-6.1 Sol on the hard condition of the earlier runs and on
+one-step changes toward Arike's setup. Its question and the user's guess are in
+[findings](notes/findings.md#bridge-probe-planned-exploratory), and its method in the
+[protocol map](protocols/README.md#exploratory-bridge-probe). It has no depth factor;
+a later confirmatory run would use fresh covers and a pre-registration.

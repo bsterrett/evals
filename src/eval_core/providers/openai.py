@@ -42,6 +42,8 @@ class OpenAIProvider(Provider):
             "model": self.config.model,
             "input": request.prompt,
         }
+        if request.system is not None:
+            args["instructions"] = request.system
         if self.config.reasoning_effort:
             args["reasoning"] = {"effort": self.config.reasoning_effort}
         return args

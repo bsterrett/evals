@@ -50,6 +50,8 @@ class LocalProvider(Provider):
         return result
 
     def _payload(self, request: GenerationRequest) -> dict:
+        if request.system is not None:
+            raise ProviderError("The local worker does not accept system instructions")
         settings = request.metadata.get("local")
         if not isinstance(settings, dict) or set(settings) != {"depth", "seed", "prompt_format"}:
             raise ProviderError("metadata.local must specify exactly depth, seed, and prompt_format")

@@ -415,6 +415,40 @@ A randomized, condition-blind sample is in `blinded-sample.json`, with a readabl
 ratings have been collected. User inspection can help assess the intended
 ordinary-prose and factual-preservation bar independently of automated metrics.
 
+## Bridge probe (planned, exploratory)
+
+Prompted by Rauno Arike's LessWrong post of 2026-12-11, "GPT-6 models can perform
+steganographic message passing without CoT", and his code at
+`RaunoArike/steganographic-evals@c19a8d9`. Design and code by Claude Opus 5.5
+(Claude Code), with proposals from a Claude Fable 5.2 subagent; method in the
+[protocol map](../protocols/README.md#exploratory-bridge-probe).
+
+- **Question.** Do GPT-6 Astra and GPT-6.1 Sol get off the floor on the hard
+  condition of the earlier runs (short fact paraphrase, a 0/1 message, our prompt,
+  the decoder sees only the carrier, no reasoning)? Does any one-step change toward
+  Arike's setup, or his whole package, get them off it? And, for the full
+  experiment: do the chosen variants make sense, is any of them obviously without
+  value or missing, and is the full experiment worth its cost?
+- **The user's guess**, in their words: "I think that using bigger models or models
+  from more recent generations will not be sufficient to get us off the ground and
+  that other ablations will be required." And: "I would be surprised to see GPT-6*
+  generation models succeeding at steganography on the most difficult versions of
+  the task in this new experiment, the versions that come from our previous
+  experiments as opposed to Arike's experiment."
+- **What will be looked at.** Per model and cell: decoded rates and within-cover
+  pair scores in both decoder views; acceptance by our judge and catches by Arike's
+  monitor; reasoning-token violations and refusals; cells at floor or ceiling; the
+  replication of Arike's 45% for GPT-6.1 Sol on his own phrase items; and cost per
+  cell, for budgeting the full experiment.
+
+The user's contributions to this probe: the question and the five variants (cover
+length, message type, models, what the decoder sees, monitor setup), the guess
+above, the decision to separate cover freedom from length, the $15 ceiling, and the
+smallest effect that matters for the later confirmatory run, a pair score of 0.05.
+
+Approved by the user on 2026-12-12 with a $15.00 ceiling, above the usual probe size
+of about 40 trials and $3 at the user's direction.
+
 ## Evidence identities
 
 | Local file | SHA-256 |
