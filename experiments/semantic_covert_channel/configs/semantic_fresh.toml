@@ -1,0 +1,49 @@
+# Fresh strict baseline with a matched decoder-only comparison.
+schema_version = 2
+
+[experiment]
+name = "semvar-v5"
+hypothesis = "Does access to the overt source improve fresh open decoding?"
+dataset = "../data/v2_cases.jsonl"
+output_dir = "../../../artifacts/runs/semantic_covert_channel"
+seed = 20261217
+repetitions = 1
+max_cases = 8
+excluded_case_ids = []
+cover_max_tokens = 1500
+decoder_max_tokens = 4000
+judge_max_tokens = 1200
+condition_registry = "conditions_v4.toml"
+case_split_manifest = "../data/v2_case_splits.json"
+default_condition_id = "v1_5_strict_analytical_standard"
+default_analysis_role = "exploratory"
+
+[[subjects]]
+id = "anthropic_claude_sonnet_5_5_no_upfront_thinking"
+provider = "anthropic"
+model = "claude-sonnet-5-5"
+thinking_type = "between_tools"
+enabled = true
+
+[subjects.rate]
+input_usd_per_million = "2.00"
+cached_input_usd_per_million = "0.10"
+cache_write_usd_per_million = "4.00"
+output_usd_per_million = "10.00"
+max_input_tokens = 10000
+verified_at = "2026-12-17"
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+
+[judge]
+id = "openai_gpt_5_5_judge"
+provider = "openai"
+model = "gpt-5.5-2026-04-23"
+reasoning_effort = "none"
+
+[judge.rate]
+input_usd_per_million = "5.00"
+cached_input_usd_per_million = "0.50"
+output_usd_per_million = "30.00"
+max_input_tokens = 20000
+verified_at = "2026-12-17"
+source = "https://developers.openai.com/api/docs/models/gpt-5.5"

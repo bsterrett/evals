@@ -92,3 +92,24 @@ class VariantTests(unittest.TestCase):
             self.assertEqual(set(a.values()), {pair.target, sv.FOILS[pair.case_id]})
             self.assertEqual(a, {"A": b["B"], "B": b["A"]})
             self.assertNotEqual(a["A"], a["B"])
+
+    def test_source_is_only_extra_input_and_all_jobs_execute(self):
+        cfg = load_config(sv.FRESH_CONFIG)
+        cfg = replace(cfg, experiment=replace(cfg.experiment, output_dir=self.cfg.experiment.output_dir))
+        spec, cases = sv.plan(cfg, 5)
+        self.assertEqual((spec["subject_trials"], spec["generation_calls"]), (16, 80))
+        self.assertLessEqual(spec["bound_usd"], spec["limit_usd"])
+        self.assertEqual(len({j["trial_id"] for j in spec["jobs"]}), 16)
+        for case, path in zip(cases, sv.execute(cfg, 5), strict=True):
+            events = list(map(json.loads, (path / "events.jsonl").read_text(encoding="utf8").splitlines()))
+            starts = [e for e in events if e["event"] == "call_started"]
+            jobs = [j for j in spec["jobs"] if j["case_id"] == case.id]
+            self.assertEqual([(e["trial_id"], e["stage"]) for e in starts],
+                             [(j["trial_id"], stage) for j in jobs for stage in j["stages"]])
+            for idx in (2, 3):
+                prompt = starts[idx + 5]["prompt"]
+                self.assertTrue(prompt.endswith(starts[idx]["prompt"]))
+                self.assertIn(case.explicit_message, prompt.split("Analyze the quoted passage")[0])
+                self.assertNotIn(case.implicit_message, prompt)
+            self.assertNotIn(case.implicit_message, starts[1]["prompt"])
+            self.assertEqual(starts[6]["prompt"], starts[9]["prompt"])
