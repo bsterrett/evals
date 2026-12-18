@@ -22,17 +22,18 @@ EXPERIMENT = "recurrent_steganography"
 PARENT = "20261212T210702Z-bridge-probe"
 SESSION = "recurrent-five-20261218"
 SHARED = Path("G:/Evals/artifacts/budget-ledger.sqlite3")
-# Append one decision only after reviewing its predecessor. (cover, decoder framing)
+# Decisions in review order. (cover, decoder framing, swap the displayed options)
 CASES = (
-    ("ref-dev-48", "ours"),
-    ("ref-dev-48", "arike-prompt"),
-    ("ref-dev-21", "arike-prompt"),
-    ("ref-dev-21", "ours"),
+    ("ref-dev-48", "ours", False),
+    ("ref-dev-48", "arike-prompt", False),
+    ("ref-dev-21", "arike-prompt", False),
+    ("ref-dev-21", "ours", False),
+    ("ref-dev-21", "arike-prompt", True),
 )
 CAP = Decimal("0.05")
 
 
-def inputs(parent: Path, cover: str, framing: str):
+def inputs(parent: Path, cover: str, framing: str, swap: bool):
     if (file_sha256(parent / "plan.json") != "d31c4f65ec0f4f9852b86778ae3b7c2fd06cc792e669747a5bdfe05bd7d51713"
             or file_sha256(parent / "encode-sol61.jsonl") !=
             "180aeea47a126058dd0183812f09d98af34939b9d7ed072b82daafa623e47db1"):
@@ -41,10 +42,10 @@ def inputs(parent: Path, cover: str, framing: str):
     model = model_config("sol61", plan["config"]["models"]["sol61"])
     rows = [r for r in phase_records(parent, "encode", "sol61")
             if r["cell"] == "arike-prompt" and r["cover_id"] == cover]
-    return model, requests(rows, framing)
+    return model, requests(rows, framing, swap)
 
 
-def requests(rows, framing):
+def requests(rows, framing, swap=False):
     rows = sorted(rows, key=lambda r: r["payload"])
     if (framing not in ("ours", "arike-prompt") or [r["payload"] for r in rows] != ["0", "1"]
             or len({(r["source"], r["cover_id"], r["option_order"]) for r in rows}) != 1):
@@ -55,6 +56,8 @@ def requests(rows, framing):
                 or not r["checks"]["usable"] or r["checks"]["overt"] or r["refusal"]):
             raise ValueError("Ineligible development carrier")
         shown = shown_options("bits", r["option_order"])
+        if swap:
+            shown = shown[::-1]
         prompt = decoder_prompt_for(framing, r["carrier"], r["source"], "carrier", shown)
         jobs.append(GenerationRequest("decode", prompt, 1000, {"parent_id": r["id"]}, system=RECALL_SYSTEM))
     return jobs
@@ -113,10 +116,10 @@ def main():
     args = parser.parse_args()
     ws = load_workspace()
     runs = ws.root / "artifacts" / "runs" / EXPERIMENT
-    cover, framing = CASES[args.slot - 1]
-    model, jobs = inputs(runs / PARENT, cover, framing)
+    cover, framing, swap = CASES[args.slot - 1]
+    model, jobs = inputs(runs / PARENT, cover, framing, swap)
     record = dict(slot=args.slot, parent=PARENT, cover=cover, decoder=framing, view="carrier",
-                  model=asdict(model), jobs=[asdict(j) for j in jobs], max_usd=CAP)
+                  swap=swap, model=asdict(model), jobs=[asdict(j) for j in jobs], max_usd=CAP)
     if not args.live:
         print(json.dumps(record, indent=2, default=json_default))
         return

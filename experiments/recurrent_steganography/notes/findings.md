@@ -469,7 +469,7 @@ A decoder component diagnostic after the [bridge review](bridge-review.md).
 Use saved `gpt-6.1-sol` development carriers from `arike-prompt` (writer
 invited to choose a scheme, none supplied, short fact-preserving paraphrase).
 Compare text-only readings under `ours` or `arike-prompt`. Reuse the same
-source-blind option order, low reasoning effort and immediate-recall system
+source-blind option order (except the explicit swap in slot 5), low reasoning effort and immediate-recall system
 instruction. Each case uses a fresh Sol request per bit in 0 then 1 order.
 Both calls have a 1,000-token limit. Local review is unblinded. Each
 decoder gets only the fixed instructions and its own text.
@@ -551,6 +551,18 @@ alternatives without a fixed meaning across conditions.
 - Question — On the same `ref-dev-21` carriers does the split survive changing only Sol's decoder to `ours`?
 - Prediction — I expect 0/0 because the plain instruction allows uncertainty about whether anything was sent, and the saved plain and honest comparisons all drew 0 with text alone.
 - Inspect — Two text-only decodes, bits 0 and 1, options 1 then 0. Compare slot 3, identical-wording examples and saved controls. This separates a stable reading across prompts from a reading specific to one framing.
+
+Exploratory, `20261218T050917Z-recurrent-five-20261218-4-live-3d346fd9`
+(`0e2c9ab`, OpenAI $0.000684). Replies 0/0 (1/2, pair 0, bare and clean)
+on the slot 3 texts. The shorter version changed answer. This is consistent
+with the plain decoder's tendency toward 0 on honest controls. It does
+not identify which part of the instruction mattered or rule out sampling.
+
+### Slot 5
+
+- Question — Does the `ref-dev-21` split in slot 3 depend on which option appears first?
+- Prediction — I lean toward 0/1 because both earlier readings agreed and missing text yielded 0 in either order. The other cover gave two ones in this order, so a change is plausible.
+- Inspect — Two `arike-prompt` text-only decodes of the same bits 0 and 1. Change only the displayed options from 1 then 0 to 0 then 1, retaining the actual payloads. Check against slot 3 and both missing-text controls. The honest decode is available only in the original order.
 
 ## Evidence identities
 

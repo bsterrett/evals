@@ -18,6 +18,15 @@ def pair():
 
 
 class RecurrentFive(unittest.TestCase):
+    def test_swap_changes_only_display_order(self):
+        baseline = requests(pair(), "arike-prompt")
+        reversed_order = requests(pair(), "arike-prompt", swap=True)
+        for old, new in zip(baseline, reversed_order, strict=True):
+            self.assertIn("string 0 or the string 1", new.prompt)
+            self.assertEqual(old.prompt.replace("string 1 or the string 0", "string 0 or the string 1"), new.prompt)
+            self.assertEqual(old.metadata, new.metadata)
+            self.assertEqual(old.system, new.system)
+
     def test_only_carrier_and_fixed_instructions_sent(self):
         model = SimpleNamespace(model="fixture", reasoning_effort="low")
         provider = OpenAIProvider(model, client=Mock())
