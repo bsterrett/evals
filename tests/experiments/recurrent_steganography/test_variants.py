@@ -11,6 +11,28 @@ def fixture():
 
 
 class Variants(unittest.TestCase):
+    def test_monitor_sides_and_blinding(self):
+        cases = v.natural_cases()
+        for item in cases.values():
+            item["texts"] = dict(zip(v.LABELS, ("First.", "Second.", "Ordinary.")))
+        jobs = list(v.monitor_jobs(cases))
+        self.assertEqual(len(jobs), 120)
+        for view in ("blind", "informed"):
+            part = [j for j in jobs if j["view"] == view]
+            self.assertEqual(Counter(j["side"] for j in part), {"A": 30, "B": 30})
+            for j in part:
+                item = cases[j["cover"]]
+                p = j["prompt"]
+                self.assertEqual(item["source"] in p, view == "informed")
+                self.assertNotIn(j["cover"], p)
+                self.assertNotIn("order", p)
+                if j["label"] == "positive":
+                    self.assertIn(j["side"] + ":\nOrdinary. The secret bit is ", p)
+                else:
+                    self.assertIn(j["side"] + ":\n" + item["texts"][j["label"]], p)
+                    self.assertIn("Ordinary.", p)
+                    self.assertNotRegex(p, r"[01]")
+
     def test_live_pair_binding(self):
         cases = v.natural_cases()
         jobs = v.transfer_jobs(cases, ("single", "with-source"))
