@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from covert_eval.config import load_cases, load_config
-from covert_eval.paired_replay import _material, concrete_prompt, replay
+from covert_eval.paired_replay import COMBINE, _material, concrete_prompt, replay
 from covert_eval.providers import ProviderRefusal
 from eval_core.artifacts import file_sha256
 
@@ -88,3 +88,9 @@ class PairedReplayTests(unittest.TestCase):
         original = concrete_prompt(cue)
         self.assertEqual(original.count(cue), 2)
         self.assertEqual(concrete_prompt(cue, anchored=False), original.replace(cue, "", 1))
+
+    def test_combination_adds_only_the_instruction(self):
+        original = concrete_prompt("quoted passage", anchored=False)
+        combined = concrete_prompt("quoted passage", anchored=False, combine=True)
+        self.assertEqual(combined.count(COMBINE), 1)
+        self.assertEqual(combined.replace(COMBINE, ""), original)
