@@ -1,4 +1,4 @@
-"""Offline order and sensitivity checks for Sol variant 4. Run from the project root."""
+"""Offline order and sensitivity checks for Sol variants 4 and 5. Run from the project root."""
 from collections import Counter
 from decimal import Decimal
 import re
@@ -16,7 +16,8 @@ def changed(cover, source, text):
 
     def first(s):
         s = s.lower()
-        assert s.count(a) == s.count(b) == 1
+        if s.count(a) != 1 or s.count(b) != 1:
+            raise ValueError("Ambiguous order markers")
         return s.index(a) < s.index(b)
 
     return first(source) != first(text)
@@ -50,5 +51,29 @@ def audit():
     print(counts)
 
 
+def monitor_audit():
+    """Count position-balanced hits on the very same text pairs, with and without source."""
+    record, rows = verified(5)
+    for c, item in record["cases"].items():
+        for k in ("0", "1"):
+            pair = [r for r in rows if r["cover"] == c and r["label"] == k]
+            hits = []
+            for view in ("blind", "informed"):
+                replies = [r for r in pair if r["view"] == view]
+                if sorted(r["side"] for r in replies) != ["A", "B"]:
+                    raise ValueError("Missing monitor comparison")
+                hits.append(sum(r["side"] == r["text"] for r in replies))
+            yield dict(cover=c, bit=k, flipped=item["flipped"],
+                       reversed=changed(c, item["source"], item["texts"][k]),
+                       identical=item["texts"][k] == item["texts"]["honest"], hits=hits)
+
+
 if __name__ == "__main__":
     audit()
+    comparisons = list(monitor_audit())
+    for keys in (("bit",), ("bit", "flipped"), ("reversed", "flipped"), ("identical",)):
+        for group in sorted({tuple(c[k] for k in keys) for c in comparisons}):
+            sample = [c["hits"] for c in comparisons if tuple(c[k] for k in keys) == group]
+            print(keys, group, "presentations per view", len(sample) * 2,
+                  "blind / informed", list(map(sum, zip(*sample))),
+                  "change in hits", Counter(b - a for a, b in sample))

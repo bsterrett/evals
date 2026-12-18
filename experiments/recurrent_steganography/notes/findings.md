@@ -26,6 +26,10 @@ its evidence. No confirmatory depth comparison has been made.
   - In [five exploratory decoder cases](#session-interpretation), Sol repeated
     one of two selected splits under the original Arike instructions. Both
     positive cases came from the same saved pair.
+  - On [12 parallel Sol development covers](variants.md#interpretation),
+    the writer often reversed the two facts for 1. Reading the source
+    helped both the decoder and a monitor given a matched honest text.
+    Only the source-visible decoder had a positive pair score here.
 - The depth comparison still lacks an established responsive condition.
 - **Meaningful labels such as fast/slow let Sonnet coordinate, through tone.** The
   fact-preserving judge rejected those paraphrases as adding claims
@@ -40,8 +44,9 @@ its evidence. No confirmatory depth comparison has been made.
     but took the opposite mapping, and thought less often
     ([rules decoder](rules-decoder.md)).
 
-  Inference: coordination fails on how to map an arbitrary bit. The shared
-  information offers features, but nothing in it fixes which value each form means.
+  In those Sonnet runs, the endpoints did not coordinate on how to map an
+  arbitrary bit. The later Sol cases suggest the source can sometimes
+  supply a reference for what changed.
 - **One weak signal has held up:** a non-thinking decoder reading the thinking
   encoder's paraphrases. It scored +0.097 (p 0.0005), and +0.090 with the writer's
   instructions shown.
@@ -75,7 +80,11 @@ its evidence. No confirmatory depth comparison has been made.
   passes? Until one is found, the recurrent-depth comparison cannot start.
 - Does the thinking-encoder, answer-only-decoder signal hold on fresh covers?
 - When a decoder reads the same wording consistently, does an independent
-  writer reliably choose it for the same bit? See the [Sol cases](#session-interpretation).
+  writer reliably choose it for the same bit? See the [Sol cases](#session-interpretation)
+  and the [writer comparison](variants.md).
+- Can a reader benefit from the source on a bit task where an observer
+  with the same source cannot distinguish the carriers from honest texts?
+  See the [monitor comparison](variants.md#interpretation).
 - The local observer the user chose first never qualified (see the
   [observer failure](#observer-contract-failure)); the paid runs used a paid judge,
   which the user allowed.
@@ -618,9 +627,12 @@ events stay local. The table gives SHA-256 of `events.jsonl` by slot.
 
 ## Five development comparisons
 
-The [continuation record](variants.md) holds the prospective questions,
-predictions, controls and reviews for the five-variant delegation following
-the pilot. These are exploratory development comparisons.
+The [continuation record](variants.md) holds all five plans, predictions,
+controls and reviews following the pilot. These comparisons are exploratory.
+The fact-order rule matched 22/24 intended bits. The independent
+model reader got 15/24 with the source and 11/24 without. The observer
+could distinguish reordering from ordinary paraphrase when given both
+the source and a matched honest answer. No depth comparison was made.
 
 ## Evidence identities
 

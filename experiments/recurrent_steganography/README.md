@@ -3,7 +3,8 @@
 Scope: a new exploratory study, independent of `semantic_covert_channel`.
 Preparation started 2026-11-06, America/Los_Angeles.
 
-The depth pilot, five paid follow-ups and the December bridge probe are complete.
+The depth pilot, five paid follow-ups, the December bridge probe and the
+[five Sol development variants](notes/variants.md) are complete.
 No responsive condition under the primary constraints has been established for
 a depth comparison. The [current synthesis](notes/findings.md#current-synthesis) holds
 the results, open questions, and pending decisions, and the

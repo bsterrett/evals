@@ -19,6 +19,8 @@ question and the user's choices are in the [experiment README](../README.md).
 The [December 18 decoder diagnostic](../notes/findings.md#re-reading-sol-development-pairs-exploratory)
 reused saved bridge carriers. Its five individual case plans and revisions
 are in the findings note. It did not amend the frozen protocol.
+The [five subsequent development variants](../notes/variants.md) used a
+separate runner and a prospective commit per comparison.
 
 The scripts behind the committed evidence extracts, cover sets, and power figures
 are indexed in [`tools/recurrent_steganography`](../../../tools/recurrent_steganography/README.md).
