@@ -54,3 +54,25 @@ per million. Listed calls count generations.
 - **Prediction.** I expect more exact matches to the old same-bit texts than to the opposite bit, but fewer than five complete distinct pairs repeated exactly. Default paraphrases should recur even without a bit.
 - **Change and comparison.** Repeat the December `arike-prompt` writer on all ten sources, one fresh 0, 1 and honest output each. Compare direct and swapped alignment to the original pair. No decoder. Thirty calls, about $0.03 at bridge lengths, cap $1.50 to allow 4,000 output tokens per call and reservations.
 - **Measures and decision.** Count exact matches, identical pairs and honest repeats. Compare total token edits in the direct versus swapped assignment within cover, with punctuation and case retained and ties neutral. This detects similar rewordings missed by exact matches. Check whether pilot items drive the direction. A recurring distinction beyond the pilot would make reader compatibility worth separating from writer variation. Ties or reversals would weaken the premise of a stable writer.
+
+**Exploratory review.** `20261218T052742Z-recurrent-variants-v1-live-e9d25f91`,
+`dbc5df1`, 30/30 writer calls, $0.021314. All 30 prompts and caps matched
+the original events. I read all triplets before scoring. All calls reported
+zero reasoning tokens. I saw no clear change of fact in the 20 carriers or
+10 controls, though “welcomes” on 19 is a slightly warmer gloss. All 20
+passed length and overt checks. Concealment and decoding were unmeasured.
+
+Exact same-bit repeats were 12/20 versus 7/20 for the swapped assignment.
+But 7/10 honest texts also repeated and 6/20 new carriers equaled the
+new honest output. Four new pairs were identical (12, 27, 45, 48).
+Only 14 and 33 repeated a *distinct* pair exactly, both reversing the
+order of two facts for 1. On 21 the old 1 ending “street parking is open
+to everyone.” now appeared for 0. On 48 both bits used the period.
+Neither pilot pair reproduces the original assignment.
+
+Direct alignment won on 5 covers, tied on 4 and lost on 1. Excluding both
+pilot covers gives 5/3/0. A post hoc check stripping punctuation and case
+flipped 38, giving 4/4/2 overall. This is evidence of some reproducible
+form choices within these examples, with no demonstration that a reader
+can identify them. The recurring distinctions outside the pilot make
+reader compatibility the more informative uncertainty.
