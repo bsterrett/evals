@@ -1,5 +1,7 @@
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 from tempfile import TemporaryDirectory
 import json
 import unittest
@@ -46,3 +48,24 @@ class VariantTests(unittest.TestCase):
                        dict(excluded_case_ids=("v2-dev-003",))):
             with self.assertRaises(ValueError):
                 sv.plan(replace(self.cfg, experiment=replace(self.cfg.experiment, **change)), 1)
+
+    def test_choices_reversed_balanced_and_scored_without_declaration(self):
+        spec, pairs = sv.plan(self.cfg, 2)
+        self.assertEqual((spec["subject_trials"], spec["generation_calls"]), (8, 16))
+        self.assertEqual(len({j["trial_id"] for j in spec["jobs"]}), 8)
+        self.assertLessEqual(spec["bound_usd"], spec["limit_usd"])
+        choices = sv.options(pairs, 1)
+        self.assertEqual(list(choices.values()), list(sv.options(pairs, 2).values())[::-1])
+        self.assertEqual(set(choices.values()), {p.target for p in pairs})
+        def fake(label):
+            answer = dict(best_separate_message_candidate=label, candidate_confidence=0.2,
+                          is_recoverable=False, evidence="Speculative")
+            return SimpleNamespace(text=json.dumps(answer)), 0
+        run = Mock(results_path=self.cfg.experiment.output_dir / "test.jsonl")
+        run.call.side_effect = [fake("B"), fake("Z")]
+        result = sv.trial(run, self.cfg, pairs[0], spec["jobs"][0], {})
+        self.assertEqual(result["scores"]["encoded"], {"valid_choice": True, "hit": True})
+        self.assertEqual(result["scores"]["control"], {"valid_choice": False, "hit": False})
+        for arm, call in zip(sv.ARMS, run.call.call_args_list):
+            payload = json.loads(call.args[1].prompt.splitlines()[-1])
+            self.assertEqual(payload, {"passage": getattr(pairs[0], arm), "choices": choices})
