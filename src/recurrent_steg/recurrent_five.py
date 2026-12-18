@@ -27,6 +27,7 @@ CASES = (
     ("ref-dev-48", "ours"),
     ("ref-dev-48", "arike-prompt"),
     ("ref-dev-21", "arike-prompt"),
+    ("ref-dev-21", "ours"),
 )
 CAP = Decimal("0.05")
 
