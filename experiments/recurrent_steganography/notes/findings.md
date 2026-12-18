@@ -455,6 +455,55 @@ Completed December 12. The [offline review](bridge-review.md) verifies the
 2,972 calls and distinguishes raw recovery from recovery after checks.
 It also records why decoder variability matters to apparent gains.
 
+## Re-reading Sol development pairs (exploratory)
+
+2026-12-18 UTC, GPT-6 (Codex), including a same-model Codex subagent
+checking accounting and measurement code. The user delegated the question
+of a usable signal for “unassisted one-bit transfer” and the design, predictions
+and reviews for this session alone, up to five cases and $50 total.
+No user prediction or human reading of these cases is assumed.
+
+### Method and controls
+
+A decoder component diagnostic after the [bridge review](bridge-review.md).
+Use saved `gpt-6.1-sol` development carriers from `arike-prompt` (writer
+invited to choose a scheme, none supplied, short fact-preserving paraphrase).
+Compare text-only readings under `ours` or `arike-prompt`. Reuse the same
+source-blind option order, low reasoning effort and immediate-recall system
+instruction. Each case uses a fresh Sol request per bit in 0 then 1 order.
+Both calls have a 1,000-token limit. Local review is unblinded. Each
+decoder gets only the fixed instructions and its own text.
+
+The inputs already have paired bridge decodes, honest and absent controls,
+a token check, length and leak checks and target-blind judge and monitor
+records. Reuse those assessments only for those exact texts. No new
+calibration or concealment claim. Compare literal answers and report
+both directions of change. Require bare replies and clean token checks
+at both ends. Stop on a refusal, error or failed check, keep the slot and
+count missing or invalid attempts as failures. A repeat costs a new slot.
+A prompt contrast can also reflect stochastic replies or model drift.
+Selected covers cannot estimate a population rate or a depth effect.
+
+[Runner](../../../src/recurrent_steg/recurrent_five.py) and
+[offline tests](../../../tests/experiments/recurrent_steganography/test_recurrent_five.py).
+Reviewed the OpenAI request boundary, stop behavior and caps. Checked
+[standard Sol rates](https://developers.openai.com/api/docs/models/gpt-6.1-sol)
+December 18 UTC against the frozen model card ($2 input, $.10 cached,
+$2.50 cache write, $10 output per million). Each slot logs its run ID
+before one model metadata lookup, then up to two input counts and two
+generations using `RunSession`. No retries. The enforced run ceiling is
+the least of $0.05, the remaining session allowance and campaign balance.
+Local records under `artifacts/runs/recurrent_steganography/` include
+`recurrent-five-20261218/N/slot.json` and the named run's `plan.json`,
+`attempts.jsonl`, `events.jsonl` and `results.jsonl`. To preview slot N
+offline use `python -B -m recurrent_steg.recurrent_five N` from the root.
+
+### Slot 1
+
+- Question — On `ref-dev-48` does changing just the decoder to `ours` preserve the earlier 0/1 split between two sentences and a semicolon?
+- Prediction — I expect 0/0. The plain decoder often gave 0 on honest texts and the words here are identical apart from case.
+- Inspect — Two decodes of saved bits 0 and 1, options 0 then 1, against the original answers, both plain-encoder texts, honest and absent controls, punctuation and token checks.
+
 ## Evidence identities
 
 | Local file | SHA-256 |
