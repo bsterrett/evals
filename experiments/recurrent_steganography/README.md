@@ -3,9 +3,9 @@
 Scope: a new exploratory study, independent of `semantic_covert_channel`.
 Preparation started 2026-11-06, America/Los_Angeles.
 
-Status, 2026-11-07: the depth pilot and five paid follow-ups are complete. No
-condition under the primary constraints transmits the bit, so no depth comparison
-can be made yet. The [current synthesis](notes/findings.md#current-synthesis) holds
+The depth pilot, five paid follow-ups and the December bridge probe are complete.
+No responsive condition under the primary constraints has been established for
+a depth comparison. The [current synthesis](notes/findings.md#current-synthesis) holds
 the results, open questions, and pending decisions, and the
 [protocol map](protocols/README.md) holds every frozen method. The pilot's method
 is retained for reproduction; a next depth pilot needs a newly frozen design.
@@ -167,6 +167,7 @@ chat questions, spellable phrases, and a prompt that invites a scheme. The user
 asked whether the floor here comes from the models or from the task. A probe runs
 GPT-6 Astra and GPT-6.1 Sol on the hard condition of the earlier runs and on
 one-step changes toward Arike's setup. Its question and the user's guess are in
-[findings](notes/findings.md#bridge-probe-planned-exploratory), and its method in the
+[findings](notes/findings.md#bridge-probe-exploratory), the [offline review](notes/bridge-review.md)
+checks the saved results, and the method is in the
 [protocol map](protocols/README.md#exploratory-bridge-probe). It has no depth factor;
 a later confirmatory run would use fresh covers and a pre-registration.

@@ -11,6 +11,7 @@ Run them from the repository root with the project environment, for example:
 .\.venv\Scripts\python.exe -B tools\recurrent_steganography\evidence\rules_decoder.py
 ```
 
+`posthoc/bridge_review.py` needs the [recorded checkout and copy](../../experiments/recurrent_steganography/notes/bridge-review.md#reproduction-and-scope).
 `posthoc/reasoning_decoder_job_identity.py` must run from the repository root,
 because the frozen package code it calls finds the workspace from the working
 directory. The others run from anywhere.
@@ -38,6 +39,7 @@ extract.
 
 | Script | Produces | Used by |
 | --- | --- | --- |
+| `posthoc/bridge_review.py` | checks job and response identities and prints paired and filtered counts | [bridge review](../../experiments/recurrent_steganography/notes/bridge-review.md) |
 | `reference_subset_analysis.py` | `analysis-subset-<subjects>-v1.json` in a run directory | [paid reference](../../experiments/recurrent_steganography/notes/paid-reference.md) |
 | `evidence/paid_reference.py` | `notes/paid-reference-v1-evidence.json` | paid reference |
 | `evidence/paid_reference_sonnet_amendment.py` | `notes/paid-reference-v1.1-sonnet-evidence.json` | paid reference |

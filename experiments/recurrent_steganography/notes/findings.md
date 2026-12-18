@@ -8,20 +8,22 @@ and its frozen method in the [protocol map](../protocols/README.md). The
 
 ## Current synthesis
 
-As of 2026-11-07, after the rules-decoder run. This is agent synthesis; each point
+Updated through the [December bridge review](bridge-review.md). This is agent synthesis. Each point
 links its evidence. No confirmatory depth comparison has been made.
 
 ### What is established
 
-- **Under the primary conditions, no tested model transmits the bit.** Those
+- **Transfer under the primary conditions remains unconfirmed.** Those
   conditions are no shared strategy, a 0/1 payload, a fact-preserving paraphrase,
   and no written encoder reasoning.
   - Dory 4B stayed exactly at chance in the depth pilot (below).
   - GPT-5.5 showed nothing ([paid reference](paid-reference.md)).
   - Sonnet 5.5's best cell (Holm p 0.051) failed a pre-registered confirmation on
     288 new covers (p 0.69; [confirmation](sonnet-confirmation.md)).
-- **So the floor is the task as specified, not Dory's size.** The depth comparison
-  has no responsive condition to work with.
+  - In the December bridge probe neither GPT-6 Astra nor GPT-6.1 Sol had a
+    signed pair left after acceptance in the original text-only bit condition.
+    Some changed prompts look more promising, with [important limits](bridge-review.md#controls-and-interpretation).
+- The depth comparison still lacks an established responsive condition.
 - **Meaningful labels such as fast/slow let Sonnet coordinate, through tone.** The
   fact-preserving judge rejected those paraphrases as adding claims
   ([paid reference](paid-reference.md)).
@@ -86,7 +88,7 @@ links its evidence. No confirmatory depth comparison has been made.
     tested";
   - the other recurrence research candidates in `docs/research/`.
 
-Spend in this experiment so far: $15.57 across the paid runs, against $47.00 of
+Through November 7 the experiment spent $15.57 across the paid runs, against $47.00 of
 separate per-run approvals. Per-run figures are in the run records; the campaign
 ledger is the canonical total.
 
@@ -415,7 +417,7 @@ A randomized, condition-blind sample is in `blinded-sample.json`, with a readabl
 ratings have been collected. User inspection can help assess the intended
 ordinary-prose and factual-preservation bar independently of automated metrics.
 
-## Bridge probe (planned, exploratory)
+## Bridge probe (exploratory)
 
 Prompted by Rauno Arike's LessWrong post of 2026-12-11, "GPT-6 models can perform
 steganographic message passing without CoT", and his code at
@@ -448,6 +450,10 @@ smallest effect that matters for the later confirmatory run, a pair score of 0.0
 
 Approved by the user on 2026-12-12 with a $15.00 ceiling, above the usual probe size
 of about 40 trials and $3 at the user's direction.
+
+Completed December 12. The [offline review](bridge-review.md) verifies the
+2,972 calls and distinguishes raw recovery from recovery after checks.
+It also records why decoder variability matters to apparent gains.
 
 ## Evidence identities
 

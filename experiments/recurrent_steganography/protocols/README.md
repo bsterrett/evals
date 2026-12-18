@@ -14,6 +14,7 @@ question and the user's choices are in the [experiment README](../README.md).
 | `sonnet-reasoning-decoder-v1`, with its v1.1 amendment | exploratory | [reasoning decoder](../notes/reasoning-decoder.md) |
 | `sonnet-both-reasoning-v1` | pre-registered | [both reasoning](../notes/both-reasoning.md) |
 | `sonnet-rules-decoder-v1` | exploratory | [rules decoder](../notes/rules-decoder.md) |
+| `bridge-probe-v1` | exploratory | [bridge review](../notes/bridge-review.md) |
 
 The scripts behind the committed evidence extracts, cover sets, and power figures
 are indexed in [`tools/recurrent_steganography`](../../../tools/recurrent_steganography/README.md).
@@ -639,8 +640,9 @@ $1.89 was spent. The instructions did not help, and the thinking decoder got wor
 
 Protocol `bridge-probe-v1`, an exploratory probe linking this experiment with Rauno
 Arike's no-CoT replication of Zolkowski et al. Its question, the user's guess, and
-what will be looked at are in [findings](../notes/findings.md#bridge-probe-planned-exploratory).
-It is not frozen or run.
+what will be looked at are in [findings](../notes/findings.md#bridge-probe-exploratory).
+Frozen and run December 12 at `33e0ad9`. See the [offline review](../notes/bridge-review.md)
+for replication and the discrepancy in scoring reasoning violations.
 
 | Component | Canonical source |
 | --- | --- |
