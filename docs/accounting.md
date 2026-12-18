@@ -1,7 +1,7 @@
 # Concurrent shared accounting
 
 `workspace.toml` is the source of truth for the campaign ceiling, pricing freshness,
-and ledger location. The current ceiling remains $50. Every experiment in this
+and ledger location. Every experiment in this
 workspace must use `artifacts/budget-ledger.sqlite3` and the shared settings. This is
 local-machine accounting; the SQLite file is not intended for network filesystems
 or multiple machines.
@@ -24,6 +24,41 @@ and settled in the same ledger, so local runs retain model/usage audit history
 without consuming the API budget. Wall time and GPU memory are recorded separately
 in local provider responses. A zero-dollar reservation still observes a blocked
 campaign ledger.
+
+## Using a second worktree
+
+The ledger path resolves relative to each worktree. Git ignores `artifacts/`, and
+even `budget-status` can create a new database. Before using a second worktree for
+the same campaign, point its `artifacts` at the original directory and check file
+identity. For example, on Windows, from a fresh linked worktree with no existing
+`artifacts` path, using the primary worktree for this campaign:
+
+```powershell
+$primary = (git worktree list --porcelain | Select-Object -First 1) -replace '^worktree ', ''
+$shared = Join-Path $primary 'artifacts'
+$ledger = Join-Path $shared 'budget-ledger.sqlite3'
+if (-not (Test-Path -LiteralPath $ledger -PathType Leaf)) { throw 'Missing campaign ledger' }
+if (-not (Test-Path -LiteralPath artifacts)) {
+    New-Item -ItemType Junction -Path artifacts -Target $shared -ErrorAction Stop
+}
+uv run python -c "import pathlib, sys; from eval_core.workspace import load_workspace; sys.exit(0 if load_workspace().budget.ledger.samefile(pathlib.Path(sys.argv[1])) else 1)" $ledger
+if ($LASTEXITCODE -ne 0) { throw 'Worktree does not use the campaign ledger' }
+uv run python -m eval_core budget-status
+```
+
+Leave an existing directory intact if the check fails. Use separate run IDs.
+The ceiling in each participating worktree must match the existing database
+exactly. A checkout with an older ceiling will reject the ledger. Bring that
+checkout up to date before using it. Never round the configured value to match
+a display amount.
+
+The December 17, 2026 increase allowed $100 of additional spending above the
+$26.755918650 already settled. The two delegated sessions each have a separate
+$50 limit across their runs. The shared ledger enforces the campaign total.
+Track session costs by their run IDs and bound each new run by the unspent
+session allowance. Other sessions still need their own approvals.
+
+## Recovery
 
 Opening the ledger never treats another client's pending request as abandoned. If a
 process crashes, its reservation persists and continues to consume budget. After

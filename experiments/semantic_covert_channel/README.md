@@ -265,7 +265,7 @@ uv run covert-eval run `
 
 Each trial makes seven generation calls: four subject calls and three judge calls. Live execution has multiple cost controls:
 
-- a persistent `$50.00` campaign ledger shared across all workspace experiments;
+- a persistent campaign ledger with the [workspace ceiling](../../workspace.toml) shared across all experiments;
 - SQLite transactions that atomically account for concurrent local live runs;
 - provider token-count endpoints before each generation;
 - a worst-case reservation using the highest configured input/cache-write rate and maximum output;

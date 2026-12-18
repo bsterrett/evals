@@ -96,8 +96,9 @@ model calls.
     decisions.
   - Agents write most of the documentation here, as working context for
     themselves and for me to review, following [AGENTS.md](AGENTS.md).
-- **Spend.** So far, $18.77 of a $50 campaign cap. Every paid run also has its own
-  spending ceiling.
+- **Spend.** The ledger recorded $26.76 spent through December 17, 2026. The
+  [campaign cap](workspace.toml) allows another $100 from that point. Each paid
+  run also has its own spending ceiling.
 - **Raw records.** Raw request and response logs stay on my machine, because
   `artifacts/` isn't committed. The notes carry the extracts, run IDs and SHA-256
   hashes needed to check them.

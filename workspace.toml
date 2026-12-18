@@ -2,6 +2,7 @@ schema_version = 1
 
 [budget]
 # Every experiment uses this same local campaign database.
-campaign_usd = "50.00"
+# $26.755918650 already settled plus $100 of new headroom.
+campaign_usd = "126.755918650"
 ledger = "artifacts/budget-ledger.sqlite3"
 pricing_max_age_days = 30
