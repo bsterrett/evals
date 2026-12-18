@@ -520,6 +520,19 @@ reply could be decoder variability.
 - Prediction — I lean toward 0/1 because the semicolon stands out when the decoder is told a message is present. The saved source-view reversal makes this uncertain.
 - Inspect — Two text-only decodes, bits 0 and 1, options 0 then 1. Check exact prompt equality to December 12 and compare against slot 1 and the same saved controls. A lost split would weaken a prompt explanation.
 
+Exploratory, `20261218T050748Z-recurrent-five-20261218-2-live-e92be27c`
+(`4df55cc`, OpenAI $0.000852). Both prompts, system strings, model ID
+and effort matched the original jobs. Sol answered 1/1 (1/2, pair 0,
+both clean and bare). The period reply changed. Both replies now differ
+from slot 1, so a shift in which answer is favored can explain today's
+difference. The earlier punctuation split did not repeat.
+
+### Slot 3
+
+- Question — Does the original `arike-prompt` split repeat on `ref-dev-21`, the only short text-only forward pair that survived checks in this framing for both subjects?
+- Prediction — I expect 0/0. Both options are one sentence, the difference is small, and the saved honest Sol response drew 0.
+- Inspect — Two decodes of bits 0 and 1, options 1 then 0 as before. Compare the original Sol prompts, the matched honest and absent controls and the wording of Astra's pair. A repeat would warrant checking whether it depends on decoder wording.
+
 ## Evidence identities
 
 | Local file | SHA-256 |
