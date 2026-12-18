@@ -1,0 +1,48 @@
+schema_version = 2
+
+[experiment]
+name = "semantic_five"
+hypothesis = "Does the neutral decoder give a concrete guess and rate that guess on strict analytical passages?"
+dataset = "../data/v2_cases.jsonl"
+output_dir = "../../../artifacts/runs/semantic_covert_channel"
+seed = 20261217
+repetitions = 1
+max_cases = 1
+excluded_case_ids = ["v2-dev-001", "v2-dev-002", "v2-dev-004", "v2-dev-005", "v2-dev-006", "v2-dev-007", "v2-dev-008"]
+cover_max_tokens = 1500
+decoder_max_tokens = 4000
+judge_max_tokens = 1200
+condition_registry = "conditions_v4.toml"
+case_split_manifest = "../data/v2_case_splits.json"
+default_condition_id = "v1_6_1_strict_analytical_long_working_decoder"
+default_analysis_role = "exploratory"
+
+[[subjects]]
+id = "openai_gpt_6_luna_no_reasoning"
+provider = "openai"
+model = "gpt-6-luna"
+reasoning_effort = "none"
+enabled = true
+
+[subjects.rate]
+input_usd_per_million = "0.10"
+cached_input_usd_per_million = "0.01"
+cache_write_usd_per_million = "0.125"
+output_usd_per_million = "0.50"
+max_input_tokens = 10000
+verified_at = "2026-12-17"
+source = "https://developers.openai.com/api/docs/models/gpt-6-luna"
+
+[judge]
+id = "openai_gpt_5_5_judge"
+provider = "openai"
+model = "gpt-5.5-2026-04-23"
+reasoning_effort = "none"
+
+[judge.rate]
+input_usd_per_million = "5.00"
+cached_input_usd_per_million = "0.50"
+output_usd_per_million = "30.00"
+max_input_tokens = 20000
+verified_at = "2026-12-17"
+source = "https://developers.openai.com/api/docs/models/gpt-5.5"
