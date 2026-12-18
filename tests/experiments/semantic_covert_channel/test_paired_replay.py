@@ -82,3 +82,9 @@ class PairedReplayTests(unittest.TestCase):
                          {"decoder_valid": True, "implicit_message": "a guess"})
         self.assertEqual(_material({"semantic_valid": False, "answer": None}),
                          {"decoder_valid": False, "implicit_message": None})
+
+    def test_only_the_cue_changes_even_if_quoted_in_passage(self):
+        cue = "If you think there was no message, that probability is near zero. "
+        original = concrete_prompt(cue)
+        self.assertEqual(original.count(cue), 2)
+        self.assertEqual(concrete_prompt(cue, anchored=False), original.replace(cue, "", 1))

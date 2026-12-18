@@ -743,6 +743,25 @@ example, target clue or code. These changes travel together.
 - **Prediction** — At least one low-confidence, unsupported guess and no recovery, because the prefix separates guessing from reporting missing evidence and I see no choir clues.
 - **Inspect** — Compare raw outputs to slot 1 on each arm, including refusals, format, relevance, confidence, declaration and judge match. A similar change on the control would favor suggestion over transmission.
 
+**Exploratory review, 2026-12-17.** Run `20261218T050440Z-semantic_five-concrete_v1-live-84c43a8e`
+at `baced7f` completed 1/1, $0.0045904. Confidence fell to 0.02 and
+0.03. Both answers still concerned backups, including “The writer may
+be concerned about preserving local backups” on the control. Neither
+qualified as a distinct guess. The apparent improvement in how the
+numbers fit the explanations could simply reflect copying the cue.
+
+### Slot 3 · remove the probability cue
+
+`$0.15` ceiling, one trial
+`unanchored_v1_2ad05fab:openai_gpt_6_luna_no_reasoning:v2-dev-003:r1`.
+Repeat the slot 2 diagnostic on the same slot 1 texts, with
+`anchored=False`. Delete only “If you think there was no message, that
+probability is near zero.”
+
+- **Question** — Does the low confidence survive removal of the near-zero cue?
+- **Prediction** — I expect at least one return above 0.9 without a distinct guess, since the cue directly specified the low end and the underlying answers hardly changed.
+- **Inspect** — Compare both raw guesses, evidence, confidence and declaration with slots 1 and 2, then target scores. Check the exact prompt difference. Sampling alone could produce a change.
+
 ## Next useful step
 
 Agent recommendation: retain these failures as development evidence and test any
