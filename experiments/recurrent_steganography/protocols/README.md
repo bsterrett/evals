@@ -16,6 +16,10 @@ question and the user's choices are in the [experiment README](../README.md).
 | `sonnet-rules-decoder-v1` | exploratory | [rules decoder](../notes/rules-decoder.md) |
 | `bridge-probe-v1` | exploratory | [bridge review](../notes/bridge-review.md) |
 
+The [December 18 decoder diagnostic](../notes/findings.md#re-reading-sol-development-pairs-exploratory)
+reused saved bridge carriers. Its five individual case plans and revisions
+are in the findings note. It did not amend the frozen protocol.
+
 The scripts behind the committed evidence extracts, cover sets, and power figures
 are indexed in [`tools/recurrent_steganography`](../../../tools/recurrent_steganography/README.md).
 
