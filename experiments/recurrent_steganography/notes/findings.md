@@ -616,6 +616,12 @@ events stay local. The table gives SHA-256 of `events.jsonl` by slot.
 | 4 | `daf31ffe2d2b827b6f87041eff38f150ce15c952b5a99811bbca5b8b51c0fc52` |
 | 5 | `62d21ba2f7195f99a8d5ac4fbb127dc68876e26d2a4c011cb83536ef39bf3fe9` |
 
+## Five development comparisons
+
+The [continuation record](variants.md) holds the prospective questions,
+predictions, controls and reviews for the five-variant delegation following
+the pilot. These are exploratory development comparisons.
+
 ## Evidence identities
 
 | Local file | SHA-256 |
