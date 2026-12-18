@@ -738,3 +738,51 @@ Application, as Claude Opus 5.5's (Claude Code) reading: experiments on pain or
 other negative emotional states, and hostile setups in other experiments, follow the
 [guidance](model-distress-conduct.md) from the design stage on. Before it was
 accepted, no such experiment ran.
+
+## Prompting Astra in visual Tower of Hanoi
+
+This direction applies to the [visual Hanoi comparison](research/visual-hanoi.md).
+It comes from the user's reply about GPT-6.3 Astra's minimum API effort in the
+Codex discussion on 2026-12-18.
+
+> We should put Astra on its lowest setting and then use a prompt designed
+> to suppress thinking. We will also need some treatment for failures, meaning
+> cases where the model thought in spite of the suppression prompt.
+
+The user asked to follow research precedent, recalling exclusions and possible
+replacement trials tentatively. The prompt wording, retry limit, scoring and
+sample size were open at that point.
+
+### Model coverage and both evaluations
+
+Later in the same discussion, the user accepted the proposed design and
+expanded the [model list](research/visual-hanoi.md#model-list).
+
+> I like this design. Please also include Opus 5.5, some version of Sonnet,
+> and at least two versions of Sol.
+
+The user quoted the single-move and complete-game evaluations together and
+said “I like these suggestions, please include them.” Both belong in the
+design. The specific Sonnet and Sol versions are agent selections. This
+direction covers the design only.
+
+### Primary comparison for visual Hanoi
+
+In the same discussion the user chose “Option A” when offered a choice
+between detecting a same-size performance advantage on 100 matched starts
+and testing whether the two models clear different reliability thresholds
+on 150 starts. This settles the primary comparison and its planned sample
+size. See the [selected design](research/visual-hanoi.md#sample-size-and-cost-options)
+for the test, assumptions and scope.
+
+### Visual Hanoi budget
+
+In the same Codex discussion on 2026-12-18 the user quoted the proposed
+$150 planning budget for visual Hanoi, including a $3 exploratory probe,
+and asked to increase the shared ceiling.
+
+> I agree. I'll fund the budgets now. Please increase the ceiling.
+
+The [campaign increase](accounting.md#campaign-allocations) preserves the
+earlier allocations. Each paid run, including the probe, still needs its own
+approval. Provider funding is separate and has not been verified here.

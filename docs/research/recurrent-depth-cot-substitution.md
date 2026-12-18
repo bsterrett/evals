@@ -181,6 +181,51 @@ performance summary: improved multi-sample coverage does not demonstrate the
 user's required single-answer success preservation. It also retains stochastic
 continuous selection rather than removing randomness altogether.
 
+### Written plans and latent reasoning in visual Tower of Hanoi
+
+Literature check on 2026-12-18 by GPT-6 (Codex), with two GPT-6 search
+subagents. The user asked, “Are there currently any experiments or evals about
+models with image-processing doing towers of hanoi with and without CoT?”
+
+[Abaskohi et al., v1](https://arxiv.org/pdf/2612.15943#page=15) tested play
+from random legal positions on three pegs. Each turn supplied a fresh screenshot
+and recent action history. The authors separately fine-tuned Qwen3-VL-4B-Thinking
+to act immediately, write the board and a four-move plan with predicted boards
+before acting, or encode the lookahead in continuous positions (PLAR).
+[Appendix C](https://arxiv.org/pdf/2612.15943#page=16) describes the training.
+[Table 7](https://arxiv.org/pdf/2612.15943#page=19) reports mean completion
+rates over three training seeds on 100 puzzles per set.
+
+| Disks and move limit | Action only | Written plan | PLAR |
+| --- | ---: | ---: | ---: |
+| 4–6 disks, 50 moves | 89.7% | 89.7% | 93.3% |
+| 7 disks, 160 moves | 9.3% | 0.0% | 21.3% |
+
+Training changes across columns, so these scores cannot isolate the effect of
+switching off written reasoning at inference. The authors' zero-token comparison
+covered three other games (Table 4). For seven-disk Hanoi,
+[Table 15](https://arxiv.org/pdf/2612.15943#page=28) compares 4,096 and 8,192
+thinking tokens per move on the unchanged base models.
+
+The released [PLAR runner](https://github.com/AmirAbaskohi/PLAR/blob/a286cdf241b572c715c3136e222524d5069fec6a/src/run.py#L54-L163)
+can compare the same local model on the same starting boards. Its
+[configuration](https://github.com/AmirAbaskohi/PLAR/blob/a286cdf241b572c715c3136e222524d5069fec6a/configs/config.yaml#L34-L55)
+includes `hanoi_train`, `hanoi_long` and `qwen3-vl-8b-thinking`. For that model
+the [vLLM backend](https://github.com/AmirAbaskohi/PLAR/blob/a286cdf241b572c715c3136e222524d5069fec6a/src/backends.py#L118-L179)
+closes the thinking block immediately at budget zero and allows written reasoning
+before each action at positive budgets. This is a code inspection only. I found
+no published result for that comparison on visual Hanoi in the sources checked.
+
+[Li et al., NeurIPS 2025, Appendix G.4 and Table 17](https://openreview.net/pdf/8105c1360484fcffb35e03d8f791d0b437aa1589.pdf#page=26)
+did test the same fine-tuned model with and without written reasoning by supplying
+empty thinking tags. They report a pooled score for AlgoPuzzleVQA. Its
+[Hanoi items](https://aclanthology.org/2025.naacl-long.486.pdf#page=17)
+ask for the minimum move count between two pictured states. The pooled score
+cannot establish a Hanoi-specific effect or a change in gameplay success.
+
+See [visual Hanoi benchmark options](visual-hanoi.md) for the separate question
+of measuring a disk limit on frontier models and the available API controls.
+
 ## Other relevant evidence and controls
 
 | Primary source and inspection depth | Relevance and limit |

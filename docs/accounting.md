@@ -52,11 +52,21 @@ exactly. A checkout with an older ceiling will reject the ledger. Bring that
 checkout up to date before using it. Never round the configured value to match
 a display amount.
 
+## Campaign allocations
+
 The December 17, 2026 increase allowed $100 of additional spending above the
 $26.755918650 already settled. The two delegated sessions each have a separate
 $50 limit across their runs. The shared ledger enforces the campaign total.
 Track session costs by their run IDs and bound each new run by the unspent
 session allowance. Other sessions still need their own approvals.
+
+On December 18, 2026, the [visual Hanoi allocation](user-policy.md#visual-hanoi-budget)
+added $150 to the shared ceiling, raising it from $126.755918650 to
+$276.755918650. The two earlier session limits stayed in place. The SQLite
+ledger records the increase in `campaign_limit_changes`. The verified local
+backup is `artifacts/budget-ledger.before-visual-hanoi-20261218.sqlite3`.
+The ledger enforces the combined cap. Track Hanoi spending across its run
+IDs, including any probes and retries, when setting each run's limit.
 
 ## Recovery
 

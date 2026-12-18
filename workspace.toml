@@ -2,7 +2,7 @@ schema_version = 1
 
 [budget]
 # Every experiment uses this same local campaign database.
-# $26.755918650 already settled plus $100 of new headroom.
-campaign_usd = "126.755918650"
+# Includes the two $50 session budgets and $150 for visual Hanoi. See docs/accounting.md.
+campaign_usd = "276.755918650"
 ledger = "artifacts/budget-ledger.sqlite3"
 pricing_max_age_days = 30
