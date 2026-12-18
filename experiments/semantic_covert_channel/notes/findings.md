@@ -924,9 +924,14 @@ user-first decisions and approvals apply again.
 
 ## Continuation after the December pilot
 
-The user delegated review of the pilot and five new multi-item comparisons.
-See the [exploratory record](semantic-variants.md) for plans, interpretations
-and evidence. The pilot remains a separate set of five individual cases.
+The [five exploratory comparisons](semantic-variants.md) are complete.
+On the four saved pairs, exact word overlap picked out the same three
+targets Sonnet recognized in both option orders. With closely matched
+alternatives, the controls did at least as well. On eight newly written
+development pairs, neither the strict reader nor one also given the
+overt source recovered the full target. All eight controls independently
+failed the zero-addition requirement. See [the final comparison](semantic-variants.md#5--does-the-overt-source-help-open-decoding)
+for the separate recovery, format, confidence and cover checks.
 
 ## Historical provenance
 
