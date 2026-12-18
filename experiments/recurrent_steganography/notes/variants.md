@@ -103,3 +103,10 @@ The bridge honest template differs from the Arike writer even beyond
 omitting the bit. It cannot isolate a causal effect of asking for a bit.
 The same-model Codex code review also checked this limitation. Extra
 visibility did not resolve the direction of the mapping.
+
+## 3. Does the source define the direction of fact order?
+
+- **Question.** With a single fixed answer, does reversing only the two source facts reverse the inferred bit? Variant 2 gave an alternative answer. Here the intervention is a counterfactual source, and I control the answer wording.
+- **Prediction.** I expect more 1 replies for a reversal relative to the displayed source than for retaining its order. Comparing with a source can give a baseline for “changed”, though the opposite signs on 14 and 33 suggest topic-specific preferences.
+- **Change and comparison.** Use every short development item in the two parallel families that supplied 14 and 33, storage 13–18 and routing 31–36. Each has two self-contained sentences starting with “The”. Join them with “, and the” in each order. Present each resulting text once with the original source and once with its two sentences flipped. Sol, Arike source view, immediate recall. This synthetic decoder diagnostic supplies no rule to Sol and has no model writer. No statement about natural encoding or concealment.
+- **Measures and decision.** Local labels 0/1 identify the original/reversed *text*. For the directional check, retention relative to the displayed source counts as 0 and reversal as 1, so targets swap in the reversed-source arm. Check both orientations for all 12 covers, option order fixed per cover and balanced within family. Count matched guesses, forward/backward pairs, and changes on identical texts across the two sources. A convincing source effect needs both orientations to favor the rule, including outside 14/33. One favored absolute order would suggest a content preference instead. This crossing controls topic, wording, length and punctuation. 48 decodes, about $0.03, cap $0.75 at 1,000 output tokens each.

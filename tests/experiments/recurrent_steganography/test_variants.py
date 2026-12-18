@@ -11,6 +11,19 @@ def fixture():
 
 
 class Variants(unittest.TestCase):
+    def test_parallel_cases(self):
+        cases = v.parallel_cases()
+        jobs = list(v.order_jobs(cases))
+        self.assertEqual(len(jobs), 48)
+        for c, item in cases.items():
+            self.assertCountEqual(item["source"][:-1].split(". "), item["reverse"][:-1].split(". "))
+            for k, text in item["texts"].items():
+                self.assertEqual(item["source" if k == "0" else "reverse"].replace(". The ", ", and the "), text)
+                a, b = [j["prompt"] for j in jobs if j["cover"] == c and j["label"] == k]
+                self.assertIn(text, a)
+                self.assertIn(item["source"], a)
+                self.assertEqual(a.replace(item["source"], item["reverse"]), b)
+
     def test_contrast(self):
         cases = fixture()
         for c in cases.values():
