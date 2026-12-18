@@ -922,6 +922,12 @@ properties belong to which objects when the cover assigns them
 differently? The five-slot delegation ended with this review. Normal
 user-first decisions and approvals apply again.
 
+## Continuation after the December pilot
+
+The user delegated review of the pilot and five new multi-item comparisons.
+See the [exploratory record](semantic-variants.md) for plans, interpretations
+and evidence. The pilot remains a separate set of five individual cases.
+
 ## Historical provenance
 
 The 2026-10-30 workspace reorganization preserved prompt fingerprints, study
