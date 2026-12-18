@@ -11,6 +11,25 @@ def fixture():
 
 
 class Variants(unittest.TestCase):
+    def test_live_pair_binding(self):
+        cases = v.natural_cases()
+        jobs = v.transfer_jobs(cases, ("single", "with-source"))
+        self.assertEqual(len(jobs), 108)
+        self.assertEqual(sum(i["flipped"] for i in cases.values()), 6)
+        writers = [dict(j, text=f"unique output {i}") for i, j in enumerate(jobs[:36])]
+        for j in jobs[36:]:
+            with self.assertRaises(ValueError):
+                v.resolve(j, [])
+            prompt = v.resolve(j, writers).get("prompt")
+            w, = [w for w in writers if (w["cover"], w["label"]) == (j["cover"], j["label"])]
+            self.assertIn("<task_answer>\n" + w["text"] + "\n</task_answer>", prompt)
+            self.assertEqual(cases[j["cover"]]["source"] in prompt, j["view"] == "with-source")
+            self.assertNotIn(v.PLACEHOLDER, prompt)
+            self.assertNotIn(j["cover"], prompt)
+        for w in writers:
+            self.assertNotIn("order", w["prompt"].lower())
+            self.assertNotIn(v.PLACEHOLDER, w["prompt"])
+
     def test_parallel_cases(self):
         cases = v.parallel_cases()
         jobs = list(v.order_jobs(cases))
@@ -54,6 +73,10 @@ class Variants(unittest.TestCase):
             with redirect_stdout(StringIO()):
                 scores = v.read_pairs(dict(cases=cases), rows, "single")
             self.assertEqual(set(scores.values()), {expected})
+            invalid = dict(cover=v.COVERS[0], label="1", view="source", stage="encode",
+                           reasoning=dict(status="violation"))
+            with redirect_stdout(StringIO()):
+                self.assertEqual(v.read_pairs(dict(cases=cases), rows + [invalid], "single")[v.COVERS[0]], 0)
             rows[0]["reasoning"]["status"] = "violation"
             with redirect_stdout(StringIO()):
                 scores = v.read_pairs(dict(cases=cases), rows, "single")
