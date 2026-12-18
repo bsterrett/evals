@@ -83,3 +83,12 @@ class VariantTests(unittest.TestCase):
                     self.assertFalse(words.intersection(" ".join(topics.values()).lower().split()))
                 for key, text in old["choices"].items():
                     self.assertEqual(text == pair.target, topics[key] == sv.TOPICS[pair.case_id])
+
+    def test_detail_only_swaps_order_and_matches_current_item(self):
+        spec, pairs = sv.plan(self.cfg, 4)
+        self.assertEqual((spec["subject_trials"], spec["generation_calls"]), (8, 16))
+        for pair in pairs:
+            a, b = [job["choices"] for job in spec["jobs"] if job["case_id"] == pair.case_id]
+            self.assertEqual(set(a.values()), {pair.target, sv.FOILS[pair.case_id]})
+            self.assertEqual(a, {"A": b["B"], "B": b["A"]})
+            self.assertNotEqual(a["A"], a["B"])
