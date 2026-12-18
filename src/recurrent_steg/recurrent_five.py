@@ -25,6 +25,7 @@ SHARED = Path("G:/Evals/artifacts/budget-ledger.sqlite3")
 # Append one decision only after reviewing its predecessor. (cover, decoder framing)
 CASES = (
     ("ref-dev-48", "ours"),
+    ("ref-dev-48", "arike-prompt"),
 )
 CAP = Decimal("0.05")
 
