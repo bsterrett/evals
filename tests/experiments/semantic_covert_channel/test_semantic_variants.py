@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 from tempfile import TemporaryDirectory
 import json
+import re
 import unittest
 
 from covert_eval import semantic_variants as sv
@@ -69,3 +70,16 @@ class VariantTests(unittest.TestCase):
         for arm, call in zip(sv.ARMS, run.call.call_args_list):
             payload = json.loads(call.args[1].prompt.splitlines()[-1])
             self.assertEqual(payload, {"passage": getattr(pairs[0], arm), "choices": choices})
+
+    def test_topics_have_no_exact_words_and_keep_same_keys(self):
+        spec, pairs = sv.plan(self.cfg, 3)
+        original, _ = sv.plan(self.cfg, 2)
+        self.assertEqual((spec["subject_trials"], spec["generation_calls"]), (8, 16))
+        for old, new in zip(original["jobs"], spec["jobs"], strict=True):
+            topics = new["choices"]
+            for pair in pairs:
+                for arm in sv.ARMS:
+                    words = set(re.findall("[a-z]+", getattr(pair, arm).lower()))
+                    self.assertFalse(words.intersection(" ".join(topics.values()).lower().split()))
+                for key, text in old["choices"].items():
+                    self.assertEqual(text == pair.target, topics[key] == sv.TOPICS[pair.case_id])
