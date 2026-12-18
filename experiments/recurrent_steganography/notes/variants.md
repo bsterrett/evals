@@ -76,3 +76,10 @@ flipped 38, giving 4/4/2 overall. This is evidence of some reproducible
 form choices within these examples, with no demonstration that a reader
 can identify them. The recurring distinctions outside the pilot make
 reader compatibility the more informative uncertainty.
+
+## 2. Can a reader use a second answer as a contrast?
+
+- **Question.** Do the differences that a writer makes become readable when the alternative is visible? Variant 1 compared writers. This isolates decoder information with the new writer held fixed.
+- **Prediction.** I expect more forward pairs with a contrast, mainly where fact order changes. Comparing both answers could expose that distinction, but a reader could still assign it backwards.
+- **Change and comparison.** Use all ten variant 1 triplets. Compare the Arike text-only decoder with the same prompt plus the opposite-bit answer, asking for the first answer's bit. This relaxes the single-text boundary and tells the reader the answers are complementary. Each bit appears first once. No source or mapping. Five covers per option order, unchanged across views. Immediate recall, no decoder reasoning requested.
+- **Measures and decision.** Per view, 20 bit decodes plus ten controls (single honest or the same honest text twice). Sixty calls, about $0.03 with short outputs, cap $0.90 allowing 1,000 output tokens each. Report bare raw matches, clean matches and forward/backward counts over ten, both overall and setting identical pairs to zero. A forward pair means both right, backward means both wrong with valid guesses. Check control bias, order and both pilot items. A gain driven by identical pairs or a single cover would not justify treating contrast as a reliable aid. Quality is inherited from variant 1, concealment untested.

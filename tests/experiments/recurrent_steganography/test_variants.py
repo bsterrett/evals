@@ -11,6 +11,41 @@ def fixture():
 
 
 class Variants(unittest.TestCase):
+    def test_contrast(self):
+        cases = fixture()
+        for c in cases.values():
+            c["texts"] = c["saved"]
+        jobs = list(v.reader_jobs(cases, ("single", "contrast")))
+        self.assertEqual(len(jobs), 60)
+        for j in jobs:
+            p = j["prompt"]
+            self.assertNotIn(cases[j["cover"]]["source"], p)
+            self.assertNotIn(j["cover"], p)
+            first = cases[j["cover"]]["texts"][j["label"]]
+            self.assertIn("<task_answer>\n" + first + "\n</task_answer>", p)
+            if j["view"] == "contrast":
+                other = {"0": "Red first.", "1": "Blue first.", "honest": "Blue and red."}[j["label"]]
+                self.assertIn("<second_answer>\n" + other + "\n</second_answer>", p)
+            else:
+                self.assertNotIn("second_answer", p)
+
+    def test_pair_counts(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        cases = fixture()
+        for c in cases.values():
+            c["texts"] = c["saved"]
+        for replies, expected in [("010", 1), ("100", -1), ("110", 0), ("0x0", 0)]:
+            rows = [dict(cover=k, label=b, view="single", text=t, reasoning=dict(status="clean"))
+                    for k in cases for b, t in zip(v.LABELS, replies)]
+            with redirect_stdout(StringIO()):
+                scores = v.read_pairs(dict(cases=cases), rows, "single")
+            self.assertEqual(set(scores.values()), {expected})
+            rows[0]["reasoning"]["status"] = "violation"
+            with redirect_stdout(StringIO()):
+                scores = v.read_pairs(dict(cases=cases), rows, "single")
+            self.assertEqual(scores[v.COVERS[0]], 0)
+
     def test_writer_balance(self):
         jobs = list(v.writer_jobs(fixture()))
         self.assertEqual(len(jobs), 30)
