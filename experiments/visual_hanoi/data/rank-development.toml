@@ -1,0 +1,20 @@
+id = "visual-ranks-dev-v1"
+split = "development"
+order_seed = 20261219
+
+# Disk locations from smallest to largest. Reuse the exact six-disk images
+# from the first probe, then add two development pairs with new layouts.
+[[pairs]]
+id = "original"
+states = ["CBBCAB", "CBCBAB"]
+palette = 42
+
+[[pairs]]
+id = "new-a"
+states = ["BAABCB", "BABACB"]
+palette = 12
+
+[[pairs]]
+id = "new-b"
+states = ["ABCACA", "ABCCAA"]
+palette = 92

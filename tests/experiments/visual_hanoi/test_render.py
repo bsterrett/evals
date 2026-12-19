@@ -1,9 +1,10 @@
 from importlib.util import find_spec
 from io import BytesIO
 import unittest
+from unittest.mock import patch
 
 if find_spec("PIL") is not None:
-    from PIL import Image
+    from PIL import Image, ImageChops, ImageDraw
 
     from visual_hanoi.render import render_pair, render_png
 
@@ -42,6 +43,29 @@ class RenderTests(unittest.TestCase):
                 render_png(state, "diagram", 0)
         with self.assertRaises(ValueError):
             render_png("AB", "text", 0)
+
+    def test_optional_ranks_only_change_disk_faces(self):
+        # Disk ranks and projected front centers in drawing order, bottom to top per peg.
+        for state, ranks, diagram_y, camera_y in (
+            ("CBBCAB", "563241", (271, 271, 240, 209, 271, 240), (295, 292, 254, 221, 281, 243)),
+            ("CBCBAB", "564231", (271, 271, 240, 209, 271, 240), (295, 292, 257, 221, 278, 243)),
+            ("AAAAAAA", "7654321", (271, 240, 209, 178, 147, 116, 85), (300, 268, 236, 203, 171, 138, 106)),
+        ):
+            for view, rows in (("camera", camera_y), ("diagram", diagram_y)):
+                plain = render_png(state, view, 42)
+                self.assertEqual(plain, render_png(state, view, 42, numbered=False))
+                with patch.object(ImageDraw.ImageDraw, "text", autospec=True,
+                                  side_effect=ImageDraw.ImageDraw.text) as draw:
+                    numbered = render_png(state, view, 42, numbered=True)
+                labels = [c.args[2] for c in draw.call_args_list if c.args[2].isdigit()]
+                self.assertEqual(labels, list(ranks))
+                diff = ImageChops.difference(Image.open(BytesIO(plain)), Image.open(BytesIO(numbered)))
+                for rank, y in zip(ranks, rows):
+                    x = {"A": 128, "B": 320, "C": 512}[state[int(rank) - 1]]
+                    box = (x - 13, y - 14, x + 13, y + 14)
+                    self.assertIsNotNone(diff.crop(box).getbbox(), (view, state, rank))
+                    diff.paste((0, 0, 0), box)
+                self.assertIsNone(diff.getbbox(), (view, state))
 
     def test_pair_matches_original_board(self):
         # Seed 28 assigns purple to the 52 px disk and teal to the 72 px disk.

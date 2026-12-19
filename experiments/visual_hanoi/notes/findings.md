@@ -138,3 +138,16 @@ peg and contained only the requested letter. Each model cost $0.067808.
 The 25 files listed in `artifact_checksums.json` verified under the local
 `artifacts/runs/visual_hanoi/<run-id>/` directory. The SHA-256 of `events.jsonl`
 is `ff830472f7d773040cce7e1ab1e9aa08fee84f53ba25a6cea6cb72e72d1b7e59`.
+
+## Numbered-disk control
+
+The user approved one 36-trial exploratory run of `visual-ranks-dev-v1` on 2026-12-18 with a $3.00 total ceiling.
+
+When GPT-6 (Codex) proposed
+[comparing plain and numbered images with text](../README.md#numbered-disk-control),
+the user wrote “I agree. I had this thought independently. I think it is a
+good thing to test as a control.”
+
+- **Question.** Does printing size ranks on the disks change the first moves Astra 6.3 and 6.2 choose on the same boards?
+- **User's prediction.** “No specific prediction”
+- **What to inspect.** Matched moves and reasoning counts across all three forms, distinguishing the two reused positions from the four new ones.

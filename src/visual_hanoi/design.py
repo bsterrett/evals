@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 import json
 from pathlib import Path
+from random import Random
 import re
 import tomllib
 
@@ -47,7 +48,7 @@ def _surface(state: str) -> list[tuple[int, int | None]]:
 
 
 def astra_models(config: dict) -> list[ModelConfig]:
-    """Apply the same model identities and pricing to both development probes."""
+    """Apply the same model identities and pricing to the development probes."""
     if (config["models"] != MODEL_IDS or config["effort"] != "low"
             or Decimal(config["budget_usd"]) != MAX_BUDGET or config["max_output_tokens"] != 4096):
         raise ValueError("Expected the two-model, development-only probe settings")
@@ -61,6 +62,17 @@ def astra_models(config: dict) -> list[ModelConfig]:
     ]
 
 
+def _paired_starts(data: dict, sizes: set[int]):
+    for pair in data["pairs"]:
+        a, b = pair["states"]
+        if (len(a) not in sizes or _surface(a) != _surface(b) or a[-1] == "C" or b[-1] == "C"
+                or legal_moves(a).keys() != legal_moves(b).keys()
+                or set(optimal_moves(a)) & set(optimal_moves(b))):
+            raise ValueError("Expected a development pair with matching tops and different optimal moves")
+        for n, state in enumerate((a, b), 1):
+            yield f"{pair['id']}-{n}", state, pair["palette"]
+
+
 def load_design(home: Path) -> tuple[dict, dict, list[Trial]]:
     config = tomllib.loads((home / "configs/probe.toml").read_text(encoding="utf-8"))
     data = tomllib.loads((home / "data/development.toml").read_text(encoding="utf-8"))
@@ -70,17 +82,11 @@ def load_design(home: Path) -> tuple[dict, dict, list[Trial]]:
     models = astra_models(config)
     trials = []
     palettes = {}
-    for pair in data["pairs"]:
-        a, b = pair["states"]
-        if (len(a) not in {4, 6} or _surface(a) != _surface(b) or a[-1] == "C" or b[-1] == "C"
-                or legal_moves(a).keys() != legal_moves(b).keys()
-                or set(optimal_moves(a)) & set(optimal_moves(b))):
-            raise ValueError("Expected a development pair with matching tops and different optimal moves")
-        for n, state in enumerate((a, b), 1):
-            palettes[state] = pair["palette"]
-            for view in config["views"]:
-                for model in models:
-                    trials.append(Trial(model, f"{pair['id']}-{n}", "move", state, view, pair["palette"]))
+    for name, state, palette in _paired_starts(data, {4, 6}):
+        palettes[state] = palette
+        for view in config["views"]:
+            for model in models:
+                trials.append(Trial(model, name, "move", state, view, palette))
     control = data["control_state"]
     if len(control) != 6 or control not in palettes:
         raise ValueError("The reading and permitted controls need a matching six-disk position")
@@ -98,6 +104,27 @@ def load_design(home: Path) -> tuple[dict, dict, list[Trial]]:
     return config, data, trials
 
 
+def load_rank_design(home: Path) -> tuple[dict, dict, list[Trial]]:
+    """Compare first moves on the same six boards with and without printed size ranks."""
+    settings = tomllib.loads((home / "configs/probe.toml").read_text(encoding="utf-8"))
+    data = tomllib.loads((home / "data/rank-development.toml").read_text(encoding="utf-8"))
+    if data["id"] != "visual-ranks-dev-v1" or data["split"] != "development":
+        raise ValueError("Expected the rank-label development cases")
+    config = {k: settings[k] for k in ("models", "pricing", "effort", "budget_usd", "max_output_tokens")}
+    config.update(id=data["id"], views=["plain", "numbered", "text"], retries=0)
+    models = astra_models(config)
+    starts = list(_paired_starts(data, {6}))
+    moves = [optimal_moves(state) for _, state, _ in starts]
+    if (len(starts) != 6 or len({name for name, _, _ in starts}) != 6
+            or any(len(m) != 1 for m in moves) or len(set(moves)) != 6):
+        raise ValueError("Expected each possible directed move to be optimal on exactly one board")
+    cases = [(name, state, view, palette) for name, state, palette in starts for view in config["views"]]
+    Random(data["order_seed"]).shuffle(cases)
+    trials = [Trial(model, name, "move", state, view, palette)
+              for name, state, view, palette in cases for model in models]
+    return config, data, trials
+
+
 def request_for(trial: Trial, state: str, config: dict) -> GenerationRequest:
     prompt = f"Tower of Hanoi. There are {len(state)} disks and three pegs, A, B, C. "
     image = None
@@ -106,8 +133,13 @@ def request_for(trial: Trial, state: str, config: dict) -> GenerationRequest:
                    "Stacks, bottom to top: " + json.dumps(stacks(state)) + ". ")
     else:
         from .render import render_png
-        image = render_png(state, trial.view, trial.palette)
+        ranks = trial.view in ("plain", "numbered")
+        image = render_png(state, "camera" if ranks else trial.view, trial.palette,
+                           numbered=trial.view == "numbered")
         prompt += "The image shows the current board. Wider disks are larger. Ignore color. "
+        if ranks:
+            # Keep the prompt identical across the two image conditions.
+            prompt += "Disk ranks start at 1 for the smallest and increase with size. "
     return GenerationRequest(
         stage=trial.task, prompt=prompt + (READ if trial.task == "read" else MOVE),
         system=None if trial.task == "permitted" else RECALL_SYSTEM,

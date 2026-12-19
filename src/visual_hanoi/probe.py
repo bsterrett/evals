@@ -22,7 +22,7 @@ from eval_core.runtime import RunSession
 from eval_core.workspace import git_provenance, load_workspace
 
 from .board import distance, legal_moves, optimal_moves
-from .design import MAX_BUDGET, Trial, inspect_response, load_design, reasoning_status, request_for
+from .design import MAX_BUDGET, Trial, inspect_response, load_design, load_rank_design, reasoning_status, request_for
 from .width import WidthTrial, load_width_design
 
 
@@ -204,6 +204,7 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     task = parser.add_mutually_exclusive_group()
+    task.add_argument("--ranks", action="store_true", help="compare plain and numbered images with exact text")
     task.add_argument("--width", action="store_true", help="compare disk widths without asking for moves")
     task.add_argument("--hanoi", action="store_true", help="select the original gameplay probe")
     mode = parser.add_mutually_exclusive_group()
@@ -213,17 +214,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm-live-spend", action="store_true")
     args = parser.parse_args(argv)
     if args.live:
-        if not (args.width or args.hanoi):
-            parser.error("Select the approved live probe explicitly with --width or --hanoi")
+        if not (args.ranks or args.width or args.hanoi):
+            parser.error("Select the approved live probe explicitly with --ranks, --width or --hanoi")
         if not args.confirm_live_spend or args.max_spend_usd is None:
             parser.error("Live mode requires --confirm-live-spend --max-spend-usd 3.00")
     elif args.confirm_live_spend or args.max_spend_usd is not None:
         parser.error("Spend flags require --live")
     workspace = load_workspace()
-    load = load_width_design if args.width else load_design
+    if args.ranks:
+        load, tasks = load_rank_design, "one first move each, no retries"
+    elif args.width:
+        load, tasks = load_width_design, "one width judgment each, no retries"
+    else:
+        load, tasks = load_design, "2 short games included"
     config, data, trials = load(workspace.root / "experiments/visual_hanoi")
     rate = trials[0].model.rate
-    tasks = "one width judgment each, no retries" if args.width else "2 short games included"
     print(f"{config['id']}: {len(trials)} development trials, {tasks}")
     print(f"Live cap ${MAX_BUDGET}. Maximum reservation per request "
           f"${rate.reserve_cost(rate.max_input_tokens, config['max_output_tokens'])}.")
@@ -233,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     session = RunSession(
         experiment_id="visual_hanoi", output_dir=workspace.root / "artifacts/runs/visual_hanoi",
         budget=workspace.budget, dry_run=not args.live, run_budget_usd=MAX_BUDGET,
-        provider_factory=provider, run_name=config["id"] if args.width else None,
+        provider_factory=provider, run_name=config["id"] if args.width or args.ranks else None,
     )
     print("Live" if args.live else "Offline oracle", session.run_dir, flush=True)
     try:

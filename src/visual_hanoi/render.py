@@ -20,15 +20,15 @@ def _shade(color, light):
     return tuple(min(255, round(c * light)) for c in color)
 
 
-def render_png(state: str, view: str, palette: int) -> bytes:
-    """Each character gives one disk's peg, smallest disk first."""
+def render_png(state: str, view: str, palette: int, *, numbered: bool = False) -> bytes:
+    """Each character gives one disk's peg. Optional size ranks start at 1 for the smallest."""
     board = stacks(state)
     if len(state) < 2:
         raise ValueError("Expected at least two disks")
     colors = list(_COLORS)
     Random(palette).shuffle(colors)
     return _render(view, {
-        peg: [(16 + 10 * disk, colors[disk - 1]) for disk in disks]
+        peg: [(16 + 10 * disk, colors[disk - 1], str(disk) if numbered else None) for disk in disks]
         for peg, disks in board.items()
     })
 
@@ -42,19 +42,20 @@ def render_pair(view: str, pegs: str, diameters: tuple[int, int], colors: tuple[
     if len(colors) != 2 or any(color not in _PAIR_COLORS for color in colors):
         raise ValueError("Expected two colors chosen from purple, teal and yellow")
     return _render(view, {
-        peg: [(width // 2, _PAIR_COLORS[color])]
+        peg: [(width // 2, _PAIR_COLORS[color], None)]
         for peg, width, color in zip(pegs, diameters, colors)
     })
 
 
 def _render(view, board):
-    """Draw each occupied peg's (radius, RGB) pairs from bottom to top."""
+    """Draw each occupied peg's (radius, RGB, optional rank) triples from bottom to top."""
     if view not in ("diagram", "camera"):
         raise ValueError("Expected diagram or camera")
     scale = 3
     image = Image.new("RGB", (640 * scale, 400 * scale), "#f7f9fb")
     draw = ImageDraw.Draw(image)
     font = ImageFont.load_default(size=29 * scale)
+    rank_font = ImageFont.load_default(size=22 * scale)
     yaw, elevation = (radians(6), radians(16)) if view == "camera" else (0, 0)
 
     def project(x, depth, height):
@@ -92,8 +93,14 @@ def _render(view, board):
     draw.polygon(upper, "#d5dfe8")
     for peg, x in zip("ABC", (-192, 0, 192)):
         disks = board.get(peg, ())
-        for level, (radius, color) in enumerate(disks):
+        for level, (radius, color, rank) in enumerate(disks):
             cylinder(x, 31 * level, 31 * (level + 1), radius, color)
+            if rank:
+                # At the center of the visible wall, the surface is one radius nearer the camera.
+                cx, cy = project(x, 0, 31 * (level + 0.5))
+                cy += round(radius * scale * sin(elevation))
+                draw.text((cx, cy), rank, "#13253b", font=rank_font, anchor="mm",
+                          stroke_width=5, stroke_fill="white")
         cylinder(x, 31 * len(disks), 243, 9, (113, 133, 151))
         cx, _ = project(x, 0, 0)
         draw.text((cx, 358 * scale), peg, "#26384a", font=font, anchor="mm", stroke_width=scale)
