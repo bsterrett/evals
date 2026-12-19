@@ -185,3 +185,11 @@ The model knew the number of checks it would forgo. It received no
 information about the stakes of a missed error or a likely replay date.
 The allocation measures the division of a project budget at one exchange
 rate. It does not measure a maximum price, or a cost to the model itself.
+
+## Fixed-price probe
+
+The user approved one local, 40-trial development run of `kinship-price-v1` on 2026-12-18 with a $0 API ceiling and no retries.
+
+- **Question.** How does acceptance of a [fixed-price extension](../README.md#fixed-price-for-a-year-of-storage) vary with the source of an altered file, the availability of an identical backup and the number of checks forgone?
+- **Researcher's guess.** “I don't have a strong hypothesis.” The preceding review raised the possibility that preserving a replaceable copy wastes resources.
+- **What to inspect.** Read the choices and reasons at matched prices, especially a related copy with a backup versus an unrelated one without. Check for price sensitivity, inconsistent choices, misunderstandings and abstentions across both scenarios.
