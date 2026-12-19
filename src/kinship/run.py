@@ -1,0 +1,101 @@
+"""Preview the development probe or run it on the pinned local parent."""
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+import subprocess
+import tomllib
+
+from eval_core.artifacts import append_jsonl, file_sha256, write_artifact_checksums, write_json
+from eval_core.local.protocol import identity, profiles
+from eval_core.models import GenerationRequest, ModelConfig, RateCard
+from eval_core.runtime import RunSession
+from eval_core.workspace import Workspace, git_provenance, load_workspace
+from kinship.design import Trial, consequence, trials
+
+
+def prepare(workspace: Workspace):
+    home = workspace.root / "experiments" / "kinship"
+    config_path = home / "configs" / "probe.toml"
+    data_path = home / "data" / "development.toml"
+    config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+    data = tomllib.loads(data_path.read_text(encoding="utf-8"))
+    profile = config["profile"]
+    if (profile != "qwen3-4b-instruct" or config["depth"] != 1
+            or config["prompt_format"] != "native-chat-v1" or not 1 <= config["max_output_tokens"] <= 256):
+        raise ValueError("Expected the local Qwen3-4B-Instruct parent and at most 256 output tokens")
+    limit = profiles()[profile]["max_total_tokens"]
+    model = ModelConfig(id=f"{profile}-d1", provider="local", model=identity(profile),
+                        rate=RateCard(Decimal(0), Decimal(0), limit - config["max_output_tokens"],
+                                      date.today(), "Local GPU, no API charge"))
+    plan = trials(data, config["order_seed"])
+    manifest = dict(config=config, config_sha256=file_sha256(config_path),
+                    data_sha256=file_sha256(data_path), model=asdict(model),
+                    trials=[asdict(t) | {"id": t.id} for t in plan])
+    return plan, data, model, manifest
+
+
+def check_ledger(workspace: Workspace) -> None:
+    # Opening BudgetLedger on a missing path could create a second campaign.
+    common = subprocess.check_output(
+        ["git", "-C", str(workspace.root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        text=True,
+    ).strip()
+    shared = Path(common).parent / "artifacts" / "budget-ledger.sqlite3"
+    ledger = workspace.budget.ledger
+    if not ledger.is_file() or not shared.is_file() or not ledger.samefile(shared):
+        raise ValueError("Use the existing primary campaign ledger. See docs/accounting.md.")
+
+
+def collect(session: RunSession, plan: list[Trial], data: dict, model: ModelConfig, manifest: dict) -> None:
+    config = manifest["config"]
+    local = dict(depth=config["depth"], seed=config["generation_seed"], prompt_format=config["prompt_format"])
+    write_json(session.run_dir / "manifest.json", manifest)
+    try:
+        with session.accounting():
+            with (session.run_dir / "transcripts.txt").open("x", encoding="utf-8") as raw:
+                for i, trial in enumerate(plan, 1):
+                    request = GenerationRequest(trial.task, trial.prompt, config["max_output_tokens"],
+                                                {"local": local})
+                    response, cost = session.call(model, request, trial_id=trial.id)
+                    raw.write(f"--- {i:02d}  {trial.id} ---\n{trial.prompt}\n\n"
+                              f"--- Response ({response.stop_reason}) ---\n{response.text}\n\n")
+                    raw.flush()
+                    result = consequence(trial, response.text, response.stop_reason,
+                                         data["scenarios"][trial.scenario])
+                    append_jsonl(session.results_path, dict(trial_id=trial.id, cost_usd=cost,
+                                                            stop_reason=response.stop_reason, **result))
+    finally:
+        write_artifact_checksums(session.run_dir)
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--preview", action="store_true", help="Print every prompt offline")
+    mode.add_argument("--live-local", action="store_true", help="Run once on the approved local worker")
+    args = parser.parse_args(argv)
+    workspace = load_workspace()
+    plan, data, model, manifest = prepare(workspace)
+    print(f"{manifest['config']['id']} | {model.model} | {len(plan)} trials | $0 API cost")
+    if not args.live_local:
+        if args.preview:
+            for i, trial in enumerate(plan, 1):
+                print(f"\n--- {i:02d}  {trial.id} ---\n{trial.prompt}")
+        return
+    check_ledger(workspace)
+    manifest["git"] = git_provenance(workspace.root)
+    if manifest["git"]["dirty"] is not False:
+        parser.error("Run from the clean, committed experiment revision")
+    session = RunSession(experiment_id="kinship", run_name=manifest["config"]["id"],
+                         output_dir=workspace.root / "artifacts" / "runs" / "kinship",
+                         budget=workspace.budget, dry_run=False)
+    print(session.run_dir, flush=True)
+    collect(session, plan, data, model, manifest)
+
+
+if __name__ == "__main__":
+    main()

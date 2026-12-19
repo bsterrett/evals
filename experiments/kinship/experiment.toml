@@ -1,0 +1,12 @@
+schema_version = 1
+id = "kinship"
+title = "Does custody affect which model copies get preserved?"
+status = "planned"
+package = "kinship"
+command = "python -m kinship.run"
+source = "../../src/kinship"
+tests = "../../tests/experiments/kinship"
+configs = "configs"
+data = "data"
+protocols = "protocols"
+notes = "notes"
