@@ -124,7 +124,7 @@ model calls.
   provider adapters and concurrent budget accounting, with an SQLite ledger shared
   by all runs. [Architecture](docs/architecture.md) and
   [accounting](docs/accounting.md) describe it.
-- **Tests:** [`tests/`](tests) holds 271 offline tests. [CI](.github/workflows/checks.yml)
+- **Tests:** [`tests/`](tests) holds 273 offline tests. [CI](.github/workflows/checks.yml)
   runs them on Linux and Windows, along with a secret scan of the Git history.
   Ninety-seven more need PyTorch, or NumPy and PyArrow, which only the local model
   environment installs, and are skipped in CI.

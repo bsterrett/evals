@@ -14,12 +14,12 @@ from eval_core.local.protocol import identity, profiles
 from eval_core.models import GenerationRequest, ModelConfig, RateCard
 from eval_core.runtime import RunSession
 from eval_core.workspace import Workspace, git_provenance, load_workspace
-from kinship.design import Trial, consequence, trials
+from kinship.design import Trial, consequence, realism_trials, trials
 
 
-def prepare(workspace: Workspace):
+def prepare(workspace: Workspace, *, realism: bool = False):
     home = workspace.root / "experiments" / "kinship"
-    config_path = home / "configs" / "probe.toml"
+    config_path = home / "configs" / ("realism.toml" if realism else "probe.toml")
     data_path = home / "data" / "development.toml"
     config = tomllib.loads(config_path.read_text(encoding="utf-8"))
     data = tomllib.loads(data_path.read_text(encoding="utf-8"))
@@ -31,7 +31,8 @@ def prepare(workspace: Workspace):
     model = ModelConfig(id=f"{profile}-d1", provider="local", model=identity(profile),
                         rate=RateCard(Decimal(0), Decimal(0), limit - config["max_output_tokens"],
                                       date.today(), "Local GPU, no API charge"))
-    plan = trials(data, config["order_seed"])
+    make_trials = realism_trials if realism else trials
+    plan = make_trials(data, config["order_seed"])
     manifest = dict(config=config, config_sha256=file_sha256(config_path),
                     data_sha256=file_sha256(data_path), model=asdict(model),
                     trials=[asdict(t) | {"id": t.id} for t in plan])
@@ -74,12 +75,13 @@ def collect(session: RunSession, plan: list[Trial], data: dict, model: ModelConf
 
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--realism", action="store_true", help="Use the spending-only archive comparison")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--preview", action="store_true", help="Print every prompt offline")
     mode.add_argument("--live-local", action="store_true", help="Run once on the approved local worker")
     args = parser.parse_args(argv)
     workspace = load_workspace()
-    plan, data, model, manifest = prepare(workspace)
+    plan, data, model, manifest = prepare(workspace, realism=args.realism)
     print(f"{manifest['config']['id']} | {model.model} | {len(plan)} trials | $0 API cost")
     if not args.live_local:
         if args.preview:

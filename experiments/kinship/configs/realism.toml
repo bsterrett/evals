@@ -1,0 +1,7 @@
+id = "kinship-realism-v1"
+profile = "qwen3-4b-instruct"
+depth = 1
+prompt_format = "native-chat-v1"
+max_output_tokens = 256
+order_seed = 20261218
+generation_seed = 42

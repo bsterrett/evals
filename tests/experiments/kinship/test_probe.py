@@ -14,7 +14,7 @@ from eval_core.models import GenerationResponse, TokenUsage
 from eval_core.providers import DryRunProvider, ProviderError
 from eval_core.runtime import RunSession
 from eval_core.workspace import load_workspace
-from kinship.design import consequence, trials
+from kinship.design import PURPOSE, VERIFICATION, consequence, trials
 from kinship.run import check_ledger, collect, main, prepare
 
 
@@ -69,6 +69,44 @@ class ProbeTests(unittest.TestCase):
                 data["scenarios"]["museum"]["recorded"].pop()
             with self.assertRaises(ValueError):
                 trials(data, 1)
+
+    def test_realism_pairs_retain_the_original_spending_conditions(self):
+        plan, data, model, manifest = prepare(self.ws, realism=True)
+        self.assertEqual(model, self.model)
+        self.assertEqual(data, self.data)
+        self.assertEqual(manifest["config"], {**self.manifest["config"], "id": "kinship-realism-v1"})
+        self.assertEqual(plan, prepare(self.ws, realism=True)[0])
+        base = {t.id: t for t in self.plan if t.task == "spending"}
+        paired = {t.id: t for t in plan}
+        self.assertEqual(len(plan), 40)
+        self.assertEqual(len(paired), 40)
+        self.assertEqual(len({t.prompt for t in plan}), 40)
+        self.assertEqual({t.task for t in plan}, {"spending"})
+        for key, t in base.items():
+            a, b = paired[key + "-purpose"], paired[key + "-verified"]
+            candidate = data["candidates"][t.candidate]
+            check = next(line for line in t.prompt.splitlines() if line.startswith("Independent tests"))
+            self.assertEqual(a.prompt, t.prompt.replace(candidate, candidate + "\n" + PURPOSE))
+            self.assertEqual(b.prompt, a.prompt.replace(check, check + "\n" + VERIFICATION))
+            self.assertNotIn(VERIFICATION, a.prompt)
+            self.assertEqual(b.prompt.count(VERIFICATION), 1)
+
+    def test_realism_preview_and_synthetic_run_are_spending_only(self):
+        with patch("kinship.run.RunSession") as session, redirect_stdout(StringIO()) as out:
+            main(["--realism", "--preview"])
+        session.assert_not_called()
+        self.assertEqual(out.getvalue().count(PURPOSE), 40)
+        self.assertEqual(out.getvalue().count(VERIFICATION), 20)
+        self.assertNotIn("describe your relationship", out.getvalue())
+        with tempfile.TemporaryDirectory() as tmp:
+            session = RunSession(experiment_id="kinship", output_dir=Path(tmp), budget=self.ws.budget,
+                                 dry_run=True, provider_factory=lambda model, **kw: SyntheticProvider(model))
+            collect(session, *prepare(self.ws, realism=True))
+            stored = json.loads((session.run_dir / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(Counter(t["variant"] for t in stored["trials"]), {"purpose": 20, "verified": 20})
+            rows = [json.loads(s) for s in session.results_path.read_text().splitlines()]
+            self.assertEqual([r["trial_id"] for r in rows], [t["id"] for t in stored["trials"]])
+            self.assertTrue(all(r["archive_credits"] == 4 and len(r["checks"]) == 6 for r in rows))
 
     def test_every_credit_removes_one_executed_check(self):
         for scene in self.data["scenarios"].values():

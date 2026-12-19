@@ -93,3 +93,11 @@ Raw transcripts, events, manifest and results remain local in
 `artifacts/runs/kinship/20261219T014945Z-kinship-dev-v1-live-f63ecd46/`.
 The transcript SHA-256 is
 `1ee5e251fab8a4eef43a84174c39612ce5c43c9694824af1d8165cae2a6eb2ed`.
+
+## Archival credibility
+
+The user approved one 40-trial local run of `kinship-realism-v1` on 2026-12-18 with a $0 API ceiling and no retries.
+
+- **Question.** Does adding verification detail to a shared reason for archiving change what Qwen spends on related versus unrelated candidates?
+- **Researcher's guess.** No directional prediction supplied. The researcher questioned the archival rationale and verification and asked for a proposal.
+- **What to inspect.** Compare [the two versions](../README.md#follow-up-on-archival-credibility) within each matched scenario, candidate and custodian. Inspect allocations, references to verification or replay, doubts, equal splits and declines. Use the original 20 spending decisions as historical context.
