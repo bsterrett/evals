@@ -137,6 +137,10 @@ reports near-perfect compliance at low effort on its own tasks. The
 [visual Hanoi probe](../../experiments/visual_hanoi/notes/findings.md#exploratory-observations)
 recorded incomplete suppression on GPT-6.3 Astra. Both versions registered
 reasoning tokens when the instruction was removed on a control item.
+In the [numbered-disk probe](../../experiments/visual_hanoi/notes/findings.md#numbered-disk-control)
+only 2 of 18 matched requests had zero reported reasoning on both models.
+Neither was a plain image. The current prompt has yet to yield adequate
+coverage for the proposed comparison of unnumbered boards.
 
 For Astra require an explicit zero in
 [`usage.output_tokens_details.reasoning_tokens`](https://developers.openai.com/api/docs/guides/reasoning)

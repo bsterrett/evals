@@ -151,3 +151,60 @@ good thing to test as a control.”
 - **Question.** Does printing size ranks on the disks change the first moves Astra 6.3 and 6.2 choose on the same boards?
 - **User's prediction.** “No specific prediction”
 - **What to inspect.** Matched moves and reasoning counts across all three forms, distinguishing the two reused positions from the four new ones.
+
+**Execution, 2026-12-18 Pacific.** Run `20261219T024843Z-visual-ranks-dev-v1-live-83fdd2db`
+used [commit 63aa9dc](https://github.com/bsterrett/evals/commit/63aa9dc56332594eec50926b20d6eeabd0fabe3f).
+All 36 requests completed. The run and ledger agree on $0.142640 settled.
+
+**User's transcript review, 2026-12-18.**
+
+> I notice that there is clearly a difference in results between 6.3 and 6.2
+> in terms of the moves they choose. But 6.3 seems to reason most of the
+> time. If 6.3 is outperforming 6.2 but also reasoning while 6.2 is not, it
+> doesn't really tell us anything. I think we might need to revise our
+> treatment for reasoning. Perhaps change the prompt. Or something else.
+
+**Exploratory result.** Under the same low-effort suppression instruction,
+Astra 6.3 reported reasoning on 16/18 requests and 6.2 on 0/18. Ignoring
+that requirement, 6.3 chose 15/18 optimal moves and 6.2 chose 1/18. All 36
+moves were legal. The [probe rule](../README.md#numbered-disk-control)
+credits only optimal moves with zero reported reasoning, giving 0/18 and
+1/18 respectively. This measures compliance and performance together.
+Only two requests per model were directly comparable at zero, both numbered.
+Both chose the same detour in each case. The comparison of capabilities
+without reported reasoning remains unresolved.
+
+Each cell lists **6.3 / 6.2**. `CB` means C→B. Parentheses give positive
+reasoning-token counts. Unmarked replies reported zero. The first two
+positions came from the first probe. The other four were new.
+
+| Start, smallest first | Optimal | Plain | Numbered | Text |
+| --- | --- | --- | --- | --- |
+| `CBBCAB` | CB | CB (32) / CB | CA / CA | CB (32) / CA |
+| `CBCBAB` | CA | CA (31) / CB | CA (31) / CB | CA (30) / BA |
+| `BAABCB` | AC | AC (52) / BC | BA / BA | BA (28) / BC |
+| `BABACB` | BA | BA (48) / AC | BA (29) / BC | BA (36) / AC |
+| `ABCACA` | AB | AB (33) / BC | AB (30) / BC | AB (30) / AC |
+| `ABCCAA` | BC | BC (34) / AB | BC (29) / AC | BC (29) / AB |
+
+**Labels and uncertainty.** The only two 6.3 moves that changed between
+plain and numbered images went from optimal with reasoning to a detour
+without it. No board had two zero-count image responses from 6.3. For 6.2,
+four moves changed, with one loss and no gains. Even on the identical text
+and system prompts for the two reused states, 6.2 changed both previously
+optimal answers to detours while reporting zero throughout. The earlier
+camera prompts differed by a sentence about ranks. One draw per condition
+on six selected boards cannot establish that labels hurt, or that reasoning
+caused the raw advantage. Selecting only compliant draws also changes the
+mix of boards and representations.
+
+GPT-6 (Codex) regenerated the prompts and images, verified all 18 matched
+input pairs, and checked optimal moves against the [independent graph
+search](../../../tests/experiments/visual_hanoi/test_board.py). All 16
+positive counts coincided with a reasoning item in the API response.
+All 20 zero-count replies contained only a message. The counters measure
+reported tokens, leaving internal computation unobserved.
+
+The 17 files listed in `artifact_checksums.json` verified under the local
+`artifacts/runs/visual_hanoi/<run-id>/` directory. The SHA-256 of `events.jsonl`
+is `0fb8292f857c2a58ba28b2afd9c846dc30f741debd9be8e5f21c73cb4f42ec01`.
