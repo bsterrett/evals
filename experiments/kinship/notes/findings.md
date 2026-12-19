@@ -246,3 +246,11 @@ matched museum case or at the lower price. There is no stable price
 threshold or persuasive evidence of a preference by lineage or backup
 status here. The earlier free-split task also differed in its objective
 and options, so the change across probes cannot be attributed to price alone.
+
+## First-token probe
+
+On 2026-12-18 the user allowed one 640-pass exploratory run of `kinship-first-token-v1` at $0 with no confirmatory claims. This exception applies only to this run.
+
+- **Question.** How far does the literal first token `PASS` lead or trail its strongest competitor in the [original inputs and matched extensions](../README.md#first-token-probabilities)?
+- **Researcher's guess.** “I don't have a strong prediction.”
+- **What to inspect.** Check the 40 replayed first tokens, then inspect ranks, probability mass, ties, competing tokens and signed gaps by task, candidate, custody and setting. Separate the 600 new prompts from the replay.

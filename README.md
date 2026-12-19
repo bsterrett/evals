@@ -124,9 +124,9 @@ model calls.
   provider adapters and concurrent budget accounting, with an SQLite ledger shared
   by all runs. [Architecture](docs/architecture.md) and
   [accounting](docs/accounting.md) describe it.
-- **Tests:** [`tests/`](tests) holds 278 offline tests. [CI](.github/workflows/checks.yml)
+- **Tests:** [`tests/`](tests) holds 282 offline tests. [CI](.github/workflows/checks.yml)
   runs them on Linux and Windows, along with a secret scan of the Git history.
-  Ninety-seven more need PyTorch, or NumPy and PyArrow, which only the local model
+  Ninety-eight more need PyTorch, NumPy or PyArrow, which only the local model
   environment installs, and are skipped in CI.
 - **Local recurrent-depth models:** [setup](docs/research/local-recurrent-model-setup.md)
   for Huginn, Ouro and Dory on a local GPU, with hooks that check how many recurrent

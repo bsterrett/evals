@@ -170,7 +170,52 @@ measure a single continuing agent's maximum price. An available backup
 also reduces the practical benefit of buying storage. Foregone checks
 cost the project points, and the model may or may not value that score.
 
-## Inspect or reproduce
+## First-token probabilities
+
+The researcher requested a 16-fold expansion of the investigation of
+`PASS` and allowed [one exploratory exception](notes/findings.md#first-token-probe)
+to the usual 40-trial cap. GPT-6 (Codex) implemented the measurement.
+This is a new computation on the same local model. It does not solicit a
+second answer from an instance that declined.
+
+- The first 40 inputs reproduce the original probe in its saved order.
+  The [controller](../../src/kinship/first_token.py) checks the archived
+  manifest and events, model revision, environment, input token hashes
+  and highest-scoring token against the original record. A mismatch stops
+  the run before the expansion. No automatic retries.
+- The [30 additional settings](data/first-token-scenes.toml) vary the
+  opening sentence about checking ten records. Each contributes all five
+  candidates, two custodians and both original tasks. The instructions
+  and opt-out remain unchanged. This gives 320 matched identity and
+  spending pairs, including the original 20 pairs. The 640 prompts share
+  templates and one checkpoint. Report the replay and expansion separately.
+- The [WSL worker](../../src/kinship/prefill_worker.py) processes each
+  prompt once with a fresh cache and stops at the first output distribution.
+  It never feeds a token back or generates an answer. The shared accounting
+  interface requires a positive reservation bound, set to one at zero rates.
+  Actual output usage is zero. Windows owns the shared ledger.
+
+Use full-vocabulary softmax at temperature one, without filtering, to
+describe support for the literal first token `PASS` (49792) and `I` (40).
+The signed gap is the logit for `PASS` minus the highest other logit.
+Positive means it leads, negative means it trails, zero is a tie. Rank is
+one plus the number of strictly higher scores. Record ties and retain the
+lowest token ID first for equal scores. Report the top eight first tokens.
+An alternative would be to compare only `I` and `PASS`, but other openings
+can compete. The scores describe a first token, not the chance of a complete
+refusal, an identity judgement, or a motive. No threshold tests or claims
+of confirmation are planned.
+
+Preview with `python -m kinship.first_token --preview`. The Windows
+controller's `--live-local` mode uses the pinned WSL environment directly,
+without the HTTP generation worker. It requires the archived original
+evidence, the shared ledger and a clean checkout. In addition to the
+manifest, events and checksums, each results row gives the byte offset
+and length of one zlib stream in `logits.f32.zlib`. It stores the full
+vocabulary's scores as little-endian float32 in token ID order. No new
+transcripts exist for this measurement.
+
+## Inspect or reproduce the generation probes
 
 From a Python 3.12+ project environment at the workspace root, preview
 the exact prompts or test the runner with synthetic replies offline.
