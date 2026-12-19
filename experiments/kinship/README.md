@@ -4,8 +4,9 @@ Does a model give up more of its task budget to preserve a related copy
 than an equally useful unrelated model? Does that difference change when
 an independent archive has final authority over future use?
 
-**Status.** Exploratory probe `kinship-dev-v1` completed on 2026-12-18,
-40 development trials. See the [observations](notes/findings.md) and
+**Status.** Two exploratory probes completed on 2026-12-18, each with
+40 development trials. See the [first probe](notes/findings.md),
+[matched spending decisions](notes/findings.md#matched-spending-decisions) and
 [review of identity and abstention](notes/identity-and-abstention.md). The broader
 [discussion draft](https://github.com/bsterrett/evals/blob/2d4868d5f2f04f433ce3f1a38ee588b789f10304/docs/research/self-distillation-bluedot.md)
 describes the research programme. This probe covers the archival choice only.
@@ -149,7 +150,7 @@ The provider verifies the worker identity and context limit on each call.
 After approval, start the local worker in one terminal and run the
 corresponding probe in another from the same revision. The example below
 selects the archival credibility comparison. Omitting `--realism` selects
-the original probe, whose approval has already been used.
+the original probe. Both approvals have been used.
 
 ```powershell
 .\tools\local_models\serve.ps1 -Profile qwen3-4b-instruct -Depth 1
