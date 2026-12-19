@@ -1,0 +1,28 @@
+id = "visual-width-dev-v1"
+split = "development"
+order_seed = 20261218
+
+# Each row is shown in both width orders. Colors stay at their pegs.
+[[isolated]]
+id = "purple-teal"
+pegs = "AB"
+colors = ["purple", "teal"]
+diameters = [72, 92]
+
+[[isolated]]
+id = "yellow-teal"
+pegs = "BC"
+colors = ["yellow", "teal"]
+diameters = [92, 112]
+
+[[isolated]]
+id = "wide-gap"
+pegs = "BC"
+colors = ["yellow", "teal"]
+diameters = [72, 132]
+
+# Original six-disk development starts. The second seed exchanges only
+# the yellow and teal colors. Widths come from the disk ranks in each state.
+[stacked]
+states = ["CBBCAB", "CBCBAB"]
+palettes = [42, 16218]

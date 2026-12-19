@@ -7,7 +7,55 @@ Astra comparison. The [findings note](notes/findings.md) records the user's
 position on this probe. GPT-6 (Codex) prepared the implementation and these
 instructions with GPT-6 subagents.
 
-## Development probe
+## Independent disk-width probe
+
+The user chose to investigate [cross-peg size judgments](notes/findings.md#could-size-judgments-explain-a-detour)
+separately. This exploratory probe asks for one peg letter. No task asks for
+a move, describes Hanoi rules or gives feedback. The [first probe](#first-development-probe)
+used one whole-board reading per model. Comparing two disks requires less
+bookkeeping and directly checks the size distinctions in those pictures.
+
+Both Astra versions receive the same 20 development images at low effort,
+one fresh request each, with the same [suppression instruction](../../src/recurrent_steg/bridge/design.py#L30-L34).
+Each row below appears in two width orders and two views (diagram and
+orthographic camera). The [case file](data/width-development.toml) fixes the
+diameters, palette seeds and shuffled presentation order.
+
+| Comparison | Pegs | Diameters in pixels | Purpose |
+| --- | --- | --- | --- |
+| Isolated purple and teal | A, B | 72 and 92 | The sizes the user flagged on the four-disk boards |
+| Isolated yellow and teal | B, C | 92 and 112 | The swapped sizes on the six-disk boards |
+| Isolated yellow and teal, wider gap | B, C | 72 and 132 | Easier reference at the same mean diameter |
+| Yellow on B, teal on C, within stacks | B, C | 92 and 112 | Compare the middle disk on B and bottom disk on C |
+| Teal on B, yellow on C, within stacks | B, C | 92 and 112 | Repeat each stack geometry with the target colors exchanged |
+
+Within each row, the width order reverses while the colors stay on the same
+pegs. A constant peg or color choice cannot answer both correctly. For each
+stack geometry, swapping colors alone should leave the answer unchanged.
+Four stacked pictures reuse the actual six-disk development images. The four
+recolored pictures preserve their geometry. Comparing disks in stacks also
+requires locating the targets and comparing them at different heights. A
+miss would leave those explanations open. Even a perfect score would not
+establish how the model saw the disks while choosing moves.
+
+**Scoring and cost.** The [width questions and checks](../../src/visual_hanoi/width.py)
+require the wider disk's peg letter, uppercase, after trimming surrounding
+whitespace. Report correct responses over 20 assigned per model and reversals
+with both answers correct over 10 pairs. Inspect color changes at fixed geometry
+separately. Record positive reasoning counts, refusals and malformed answers
+as separate failures. Missing or inconsistent usage stops the probe. Each
+judgment gets one attempt, with no retries or replacements. The 40 judgments
+include repeated views of the same geometry. They cannot estimate a visual
+threshold precisely.
+
+The [runner](../../src/visual_hanoi/probe.py) reuses the [model settings and
+prices](configs/probe.toml) and [budget guards](#cost-and-review). The approved
+ceiling is **$3 total** from the $150 allocation. At the first probe's
+$0.004 per zero-reasoning image move, 40 calls would cost about $0.16.
+The shorter prompts and different responses can change that figure. Read
+[the probe entry](notes/findings.md#independent-disk-width-probe) before use.
+
+## First development probe
 
 The first probe checks the images, prompts, token reporting, game loop and
 cost. The [run record](notes/findings.md) gives the approval and limit.
@@ -93,6 +141,8 @@ uv sync --frozen --extra providers --extra visual-hanoi
 uv run --no-sync python -m visual_hanoi.probe
 uv run --no-sync python -m unittest discover -s tests/experiments/visual_hanoi -v
 uv run --no-sync python -m visual_hanoi.probe --dry-run
+uv run --no-sync python -m visual_hanoi.probe --width
+uv run --no-sync python -m visual_hanoi.probe --width --dry-run
 ```
 
 Runs go under `artifacts/runs/visual_hanoi/<run-id>/` and stay local. Read
@@ -101,7 +151,9 @@ Runs go under `artifacts/runs/visual_hanoi/<run-id>/` and stay local. Read
 `manifest.json` pins the cases, settings, dependencies and source identity.
 `status.json` and `artifact_checksums.json` record completion and file hashes.
 
-Live use requires separate approval, the reviewed commit pushed first, the
+Select the width probe with `--width` or the original gameplay probe with
+`--hanoi`. Only offline mode defaults to gameplay. Live use requires separate
+approval, the reviewed commit pushed first, the
 shared ledger, a configured `OPENAI_API_KEY` in the process environment, and
 all three explicit flags `--live --confirm-live-spend --max-spend-usd 3.00`.
 After a paid run, review the raw transcripts with the user before analysis

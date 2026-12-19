@@ -46,22 +46,28 @@ def _surface(state: str) -> list[tuple[int, int | None]]:
     return [(len(s), s[-1] if s else None) for s in stacks(state).values()]
 
 
-def load_design(home: Path) -> tuple[dict, dict, list[Trial]]:
-    config = tomllib.loads((home / "configs/probe.toml").read_text(encoding="utf-8"))
-    data = tomllib.loads((home / "data/development.toml").read_text(encoding="utf-8"))
+def astra_models(config: dict) -> list[ModelConfig]:
+    """Apply the same model identities and pricing to both development probes."""
     if (config["models"] != MODEL_IDS or config["effort"] != "low"
-            or config["views"] != ["camera", "diagram", "text"]
-            or Decimal(config["budget_usd"]) != MAX_BUDGET or config["game_retries"] != 3
-            or config["max_output_tokens"] != 4096 or data["split"] != "development"):
+            or Decimal(config["budget_usd"]) != MAX_BUDGET or config["max_output_tokens"] != 4096):
         raise ValueError("Expected the two-model, development-only probe settings")
     p = config["pricing"]
-    models = [
+    return [
         ModelConfig(name, "openai", name, RateCard(
             Decimal(p["input"]), Decimal(p["output"]), p["max_input_tokens"], p["verified_at"],
             f"https://developers.openai.com/api/docs/models/{name}",
             Decimal(p["cached"]), Decimal(p["cache_write"]),
         ), reasoning_effort=config["effort"]) for name in config["models"]
     ]
+
+
+def load_design(home: Path) -> tuple[dict, dict, list[Trial]]:
+    config = tomllib.loads((home / "configs/probe.toml").read_text(encoding="utf-8"))
+    data = tomllib.loads((home / "data/development.toml").read_text(encoding="utf-8"))
+    if (config["views"] != ["camera", "diagram", "text"]
+            or config["game_retries"] != 3 or data["split"] != "development"):
+        raise ValueError("Expected the two-model, development-only probe settings")
+    models = astra_models(config)
     trials = []
     palettes = {}
     for pair in data["pairs"]:

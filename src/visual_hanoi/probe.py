@@ -23,6 +23,7 @@ from eval_core.workspace import git_provenance, load_workspace
 
 from .board import distance, legal_moves, optimal_moves
 from .design import MAX_BUDGET, Trial, inspect_response, load_design, reasoning_status, request_for
+from .width import WidthTrial, load_width_design
 
 
 class Oracle(Provider):
@@ -32,8 +33,11 @@ class Oracle(Provider):
         return 500 if request.image_png else 160
 
     def generate(self, request: GenerationRequest) -> GenerationResponse:
-        state = request.metadata["state"]
-        text = state if request.stage == "read" else optimal_moves(state)[0]
+        if request.stage == "width":
+            text = request.metadata["oracle_peg"]
+        else:
+            state = request.metadata["state"]
+            text = state if request.stage == "read" else optimal_moves(state)[0]
         thinking = 64 if request.stage == "permitted" else 0
         usage = TokenUsage(self.count_input_tokens(request), 20 + thinking)
         raw = {"oracle": True, "usage": {
@@ -72,6 +76,23 @@ def save_image(directory: Path, request: GenerationRequest) -> str | None:
     if not path.exists():
         path.write_bytes(request.image_png)
     return name
+
+
+def compare_width(session: RunSession, trial: WidthTrial, config: dict) -> dict:
+    """One observation without retries. Keep target and dimensions out of the model input."""
+    request = trial.request(config)
+    image = save_image(session.run_dir, request)
+    request.metadata.update(board=image, view=trial.view, step=1, attempt=1)
+    if session.dry_run:
+        request.metadata["oracle_peg"] = trial.wider
+    result = dict(trial_id=trial.id, model=trial.model.model, task="width", view=trial.view,
+                  board=image, expected=trial.wider)
+    try:
+        reply, _ = session.call(trial.model, request, trial_id=trial.id)
+    except ProviderRefusal:
+        return dict(result, outcome="refusal")
+    return dict(result, outcome=trial.inspect(reply), answer=reply.text,
+                reasoning_tokens=reasoning_status(reply)[1])
 
 
 def play(session: RunSession, trial: Trial, config: dict) -> dict:
@@ -136,7 +157,7 @@ def write_transcripts(session: RunSession) -> None:
     (session.run_dir / "transcripts.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def run(root: Path, config: dict, data: dict, trials: list[Trial], session: RunSession) -> None:
+def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTrial], session: RunSession) -> None:
     revision = git_provenance(root)
     if not session.dry_run:
         if session.run_budget_usd != MAX_BUDGET:
@@ -161,7 +182,10 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial], session: RunS
     try:
         with session.accounting():
             for trial in trials:
-                result = play(session, trial, config)
+                if isinstance(trial, WidthTrial):
+                    result = compare_width(session, trial, config)
+                else:
+                    result = play(session, trial, config)
                 append_jsonl(session.results_path, result)
                 finished += 1
                 if result["outcome"] == "unverified":
@@ -179,6 +203,9 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial], session: RunS
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    task = parser.add_mutually_exclusive_group()
+    task.add_argument("--width", action="store_true", help="compare disk widths without asking for moves")
+    task.add_argument("--hanoi", action="store_true", help="select the original gameplay probe")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="exercise all trials with an offline oracle")
     mode.add_argument("--live", action="store_true", help="send development cases after run approval")
@@ -186,15 +213,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm-live-spend", action="store_true")
     args = parser.parse_args(argv)
     if args.live:
+        if not (args.width or args.hanoi):
+            parser.error("Select the approved live probe explicitly with --width or --hanoi")
         if not args.confirm_live_spend or args.max_spend_usd is None:
             parser.error("Live mode requires --confirm-live-spend --max-spend-usd 3.00")
     elif args.confirm_live_spend or args.max_spend_usd is not None:
         parser.error("Spend flags require --live")
     workspace = load_workspace()
-    config, data, trials = load_design(workspace.root / "experiments/visual_hanoi")
+    load = load_width_design if args.width else load_design
+    config, data, trials = load(workspace.root / "experiments/visual_hanoi")
     rate = trials[0].model.rate
-    print(f"{config['id']}: {len(trials)} development trials, "
-          f"{sum(t.task == 'game' for t in trials)} short games included")
+    tasks = "one width judgment each, no retries" if args.width else "2 short games included"
+    print(f"{config['id']}: {len(trials)} development trials, {tasks}")
     print(f"Live cap ${MAX_BUDGET}. Maximum reservation per request "
           f"${rate.reserve_cost(rate.max_input_tokens, config['max_output_tokens'])}.")
     if not (args.dry_run or args.live):
@@ -203,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
     session = RunSession(
         experiment_id="visual_hanoi", output_dir=workspace.root / "artifacts/runs/visual_hanoi",
         budget=workspace.budget, dry_run=not args.live, run_budget_usd=MAX_BUDGET,
-        provider_factory=provider,
+        provider_factory=provider, run_name=config["id"] if args.width else None,
     )
     print("Live" if args.live else "Offline oracle", session.run_dir, flush=True)
     try:

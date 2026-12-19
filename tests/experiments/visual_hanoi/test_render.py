@@ -5,7 +5,7 @@ import unittest
 if find_spec("PIL") is not None:
     from PIL import Image
 
-    from visual_hanoi.render import render_png
+    from visual_hanoi.render import render_pair, render_png
 
 
 @unittest.skipUnless(find_spec("PIL"), "Pillow is required for visual Hanoi rendering")
@@ -42,3 +42,41 @@ class RenderTests(unittest.TestCase):
                 render_png(state, "diagram", 0)
         with self.assertRaises(ValueError):
             render_png("AB", "text", 0)
+
+    def test_pair_matches_original_board(self):
+        # Seed 28 assigns purple to the 52 px disk and teal to the 72 px disk.
+        for view in ("diagram", "camera"):
+            self.assertEqual(render_pair(view, "AB", (52, 72), ("purple", "teal")),
+                             render_png("AB", view, 28))
+
+    def test_pair_width_reversal_keeps_colors_on_pegs(self):
+        rgb = {"purple": (147, 95, 201), "teal": (19, 163, 142), "yellow": (240, 169, 42)}
+        for pegs, colors, widths in (
+            ("AB", ("purple", "teal"), (52, 172)),
+            ("BC", ("teal", "yellow"), (124, 142)),
+            ("AC", ("yellow", "purple"), (72, 92)),
+        ):
+            for view in ("diagram", "camera"):
+                for sizes in (widths, widths[::-1]):
+                    image = Image.open(BytesIO(render_pair(view, pegs, sizes, colors)))
+                    for peg, x, base in zip("ABC", (128, 320, 512), (292, 286, 280)):
+                        # Count saturated pixels across the disk, excluding the gray rod and base.
+                        y = base - 11 if view == "camera" else 270
+                        row = [image.getpixel((col, y)) for col in range(x - 91, x + 92)]
+                        width = sum(max(p) - min(p) > 55 for p in row)
+                        if peg not in pegs:
+                            self.assertEqual(width, 0)
+                            continue
+                        i = pegs.index(peg)
+                        self.assertAlmostEqual(width, sizes[i], delta=1)
+                        face = image.getpixel((x, base - 4 if view == "camera" else y))
+                        self.assertLess(max(abs(a - b) for a, b in zip(face, rgb[colors[i]])), 12)
+
+    def test_invalid_pair(self):
+        for pegs, widths, colors in (
+            ("AA", (52, 72), ("purple", "teal")), ("BA", (52, 72), ("purple", "teal")),
+            ("AB", (50, 72), ("purple", "teal")), ("AB", (53, 72), ("purple", "teal")),
+            ("AB", (52, 174), ("purple", "teal")), ("AB", (52, 72), ("red", "teal")),
+        ):
+            with self.assertRaises(ValueError):
+                render_pair("diagram", pegs, widths, colors)

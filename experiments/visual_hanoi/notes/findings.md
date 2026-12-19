@@ -91,3 +91,14 @@ All 18 files listed in `artifact_checksums.json` verified. The SHA-256 of
 `events.jsonl` is `2ea08d5cf01f59e395346078079de45f001e451ab17ec1c3f0d2adb6d568ae25`.
 `transcripts.md` presents the prompts, images, replies and token counts in
 request order. The manifest records the cases, settings and source identity.
+
+## Independent disk-width probe
+
+The user approved one 40-trial exploratory run of `visual-width-dev-v1` on 2026-12-18 with a $3.00 total ceiling.
+
+The user chose to investigate visual discrimination separately after the first probe. See the
+[design and controls](../README.md#independent-disk-width-probe).
+
+- **Question.** Can Astra 6.3 and 6.2 identify the wider of two disks across pegs without a planning task?
+- **User's prediction.** “No specific prediction”
+- **What to inspect.** First replies and token counts, both directions of each size comparison, and changes with gap, view, neighboring disks and color at fixed geometry.
