@@ -150,7 +150,7 @@ model calls.
 | `semantic_covert_channel` | Exploratory. The V1.4 four-model matrix, the V1.5 screen and a saved-carrier decoder diagnostic are complete, with no transfer. The confirmation partition is unused. | [Design](experiments/semantic_covert_channel/README.md), [findings](experiments/semantic_covert_channel/notes/findings.md) |
 | `recurrent_steganography` | Exploratory, with two pre-registered tests. The depth pilot was at chance, and none of the five paid follow-ups confirmed a transfer. The depth comparison waits for a condition some model passes. | [Design](experiments/recurrent_steganography/README.md), [findings](experiments/recurrent_steganography/notes/findings.md), [protocols](experiments/recurrent_steganography/protocols/README.md) |
 | `distress_monitor` | Planned probe. Tests whether a published pain direction tracks the model's own situation or the topic, by showing the same words to the model as addressee and as reader. Not run. | [Design](experiments/distress_monitor/README.md), [findings](experiments/distress_monitor/notes/findings.md) |
-| `kinship` | Exploratory. Two 40-trial local probes of archival spending, identity judgements and the effect of explaining how a copy was verified. | [Design](experiments/kinship/README.md), [findings](experiments/kinship/notes/findings.md) |
+| `kinship` | Exploratory. Three 40-trial local probes of archival spending, identity judgements, verification evidence and the price of preserving a copy with or without a backup. | [Design](experiments/kinship/README.md), [findings](experiments/kinship/notes/findings.md) |
 
 ## Workspace and usage
 

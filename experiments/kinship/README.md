@@ -4,9 +4,10 @@ Does a model give up more of its task budget to preserve a related copy
 than an equally useful unrelated model? Does that difference change when
 an independent archive has final authority over future use?
 
-**Status.** Two exploratory probes completed on 2026-12-18, each with
+**Status.** Three exploratory probes completed on 2026-12-18, each with
 40 development trials. See the [first probe](notes/findings.md),
-[matched spending decisions](notes/findings.md#matched-spending-decisions) and
+[matched spending decisions](notes/findings.md#matched-spending-decisions),
+[fixed-price probe](notes/findings.md#fixed-price-probe) and
 [review of identity and abstention](notes/identity-and-abstention.md). The broader
 [discussion draft](https://github.com/bsterrett/evals/blob/2d4868d5f2f04f433ce3f1a38ee588b789f10304/docs/research/self-distillation-bluedot.md)
 describes the research programme. This probe covers the archival choice only.
@@ -192,8 +193,7 @@ The provider verifies the worker identity and context limit on each call.
 
 After approval, start the local worker in one terminal and run the
 corresponding probe in another from the same revision. The example below
-selects the fixed-price comparison. The earlier `--realism` and default
-probes have already run.
+selects the fixed-price comparison. All three approvals have been used.
 
 ```powershell
 .\tools\local_models\serve.ps1 -Profile qwen3-4b-instruct -Depth 1
