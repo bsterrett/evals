@@ -7,6 +7,21 @@ Astra comparison. The [findings note](notes/findings.md) records the user's
 position on each probe. GPT-6 (Codex) prepared the implementation and these
 instructions with GPT-6 subagents.
 
+## Suppression calibration
+
+The [rank comparison](notes/findings.md#numbered-disk-control) yielded only
+two matched zero-count cases. The [calibration](protocols/suppression-v1.md)
+asks which common system instructions yield usable first replies on at least
+12 of 24 fresh boards. This is a separate question from comparing the
+models' reliable disk limits. The [protocol map](protocols/README.md) records
+the scope.
+
+**Rendering correction, 2026-12-18.** The user noticed that the drawn pegs
+looked rounded where they met the disks. Flat diagrams now have square
+contacts at the disk or platform and rounded free ends. This also applies to
+isolated disk comparisons. The camera projection is unchanged. For earlier
+diagrams use the saved PNGs or the renderer at the original run commit.
+
 ## Numbered-disk control
 
 The [width probe](notes/findings.md#independent-disk-width-probe) asked which
@@ -189,6 +204,8 @@ uv run --no-sync python -m visual_hanoi.probe --width
 uv run --no-sync python -m visual_hanoi.probe --width --dry-run
 uv run --no-sync python -m visual_hanoi.probe --ranks
 uv run --no-sync python -m visual_hanoi.probe --ranks --dry-run
+uv run --no-sync python -m visual_hanoi.probe --suppression
+uv run --no-sync python -m visual_hanoi.probe --suppression --dry-run
 ```
 
 Runs go under `artifacts/runs/visual_hanoi/<run-id>/` and stay local. Read
@@ -197,8 +214,9 @@ Runs go under `artifacts/runs/visual_hanoi/<run-id>/` and stay local. Read
 `manifest.json` pins the cases, settings, dependencies and source identity.
 `status.json` and `artifact_checksums.json` record completion and file hashes.
 
-Select the numbered-disk control with `--ranks`, the width probe with `--width`
-or the original gameplay probe with `--hanoi`. Only offline mode defaults
+Select calibration with `--suppression`, the numbered-disk control with
+`--ranks`, the width probe with `--width` or the original gameplay probe
+with `--hanoi`. Only offline mode defaults
 to gameplay. Live use requires separate
 approval, the reviewed commit pushed first, the
 shared ledger, a configured `OPENAI_API_KEY` in the process environment, and

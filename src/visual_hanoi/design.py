@@ -37,6 +37,7 @@ class Trial:
     state: str
     view: str
     palette: int
+    arm: str | None = None
 
     @property
     def id(self) -> str:
@@ -140,9 +141,12 @@ def request_for(trial: Trial, state: str, config: dict) -> GenerationRequest:
         if ranks:
             # Keep the prompt identical across the two image conditions.
             prompt += "Disk ranks start at 1 for the smallest and increase with size. "
+    system = None if trial.task == "permitted" else RECALL_SYSTEM
+    if trial.arm is not None:
+        system = config["prompts"][trial.arm]
     return GenerationRequest(
         stage=trial.task, prompt=prompt + (READ if trial.task == "read" else MOVE),
-        system=None if trial.task == "permitted" else RECALL_SYSTEM,
+        system=system,
         image_png=image, max_output_tokens=config["max_output_tokens"],
     )
 

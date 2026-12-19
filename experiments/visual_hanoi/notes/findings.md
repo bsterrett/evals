@@ -208,3 +208,17 @@ reported tokens, leaving internal computation unobserved.
 The 17 files listed in `artifact_checksums.json` verified under the local
 `artifacts/runs/visual_hanoi/<run-id>/` directory. The SHA-256 of `events.jsonl`
 is `0fb8292f857c2a58ba28b2afd9c846dc30f741debd9be8e5f21c73cb4f42ec01`.
+
+## Suppression calibration
+
+The user approved one 144-request run of `visual-suppression-v1` on 2026-12-18 with a $3.00 total ceiling.
+
+For this [prospective comparison](../protocols/suppression-v1.md), the user
+[quadrupled the size and chose an absolute minimum](../../../docs/user-policy.md#suppression-before-comparisons-with-reasoning-enabled)
+because “I want to be able to more effectively suppress tokens and small
+improvements wouldn't help except perhaps to tell us we are going in a
+potentially useful direction.”
+
+- **Question.** Can one instruction elicit usable first replies from both Astra versions on at least 12 of the same 24 boards?
+- **User's prediction.** “no specific prediction”
+- **What to inspect.** Joint and individual coverage, format and reasoning failures, and whether a gain in coverage comes with poorer moves.

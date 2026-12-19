@@ -64,13 +64,15 @@ def _render(view, board):
         v = (depth * cos(yaw) - x * sin(yaw)) * sin(elevation) - height * cos(elevation)
         return round((320 + u) * scale), round((286 + v) * scale)
 
-    def cylinder(x, bottom, top, radius, color):
+    def cylinder(x, bottom, top, radius, color, *, peg=False):
         cx, base = project(x, 0, bottom)
         _, rim = project(x, 0, top)
         r = radius * scale
         if view == "diagram":
+            # Only the free end of a peg is rounded. Its shaft enters the stack or base.
             draw.rounded_rectangle((cx - r, rim, cx + r, base), 4 * scale, color,
-                                   outline=_shade(color, 0.78), width=scale)
+                                   outline=_shade(color, 0.78), width=scale,
+                                   corners=(True, True, False, False) if peg else None)
             return
         # A vertical cylinder projects to two elliptical caps joined by the
         # visible half of its wall. Shade by the wall normal in camera space.
@@ -101,7 +103,7 @@ def _render(view, board):
                 cy += round(radius * scale * sin(elevation))
                 draw.text((cx, cy), rank, "#13253b", font=rank_font, anchor="mm",
                           stroke_width=5, stroke_fill="white")
-        cylinder(x, 31 * len(disks), 243, 9, (113, 133, 151))
+        cylinder(x, 31 * len(disks), 243, 9, (113, 133, 151), peg=True)
         cx, _ = project(x, 0, 0)
         draw.text((cx, 358 * scale), peg, "#26384a", font=font, anchor="mm", stroke_width=scale)
 

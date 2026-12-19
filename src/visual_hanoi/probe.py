@@ -23,6 +23,7 @@ from eval_core.workspace import git_provenance, load_workspace
 
 from .board import distance, legal_moves, optimal_moves
 from .design import MAX_BUDGET, Trial, inspect_response, load_design, load_rank_design, reasoning_status, request_for
+from .suppression import coverage, load_suppression_design
 from .width import WidthTrial, load_width_design
 
 
@@ -177,7 +178,7 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
         "versions": {key: installed_version(key) for key in ("openai", "pillow")},
         "run_limit_usd": session.run_budget_usd,
     })
-    finished = 0
+    results = []
     completed = False
     try:
         with session.accounting():
@@ -187,14 +188,16 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
                 else:
                     result = play(session, trial, config)
                 append_jsonl(session.results_path, result)
-                finished += 1
+                results.append(result)
                 if result["outcome"] == "unverified":
                     raise ProviderError("Unverifiable token counts. Stop and inspect the raw response.")
+        if config["id"] == "visual-suppression-v1":
+            write_json(session.run_dir / "coverage.json", coverage(trials, results, config["minimum_joint"]))
         completed = True
     finally:
         write_transcripts(session)
         write_json(session.run_dir / "status.json", {
-            "trials_recorded": finished, "trials_planned": len(trials),
+            "trials_recorded": len(results), "trials_planned": len(trials),
             "settled_usd": session.run_spent_usd, "dry_run": session.dry_run,
             "completed": completed,
         })
@@ -204,6 +207,7 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     task = parser.add_mutually_exclusive_group()
+    task.add_argument("--suppression", action="store_true", help="calibrate three suppression prompts")
     task.add_argument("--ranks", action="store_true", help="compare plain and numbered images with exact text")
     task.add_argument("--width", action="store_true", help="compare disk widths without asking for moves")
     task.add_argument("--hanoi", action="store_true", help="select the original gameplay probe")
@@ -214,14 +218,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm-live-spend", action="store_true")
     args = parser.parse_args(argv)
     if args.live:
-        if not (args.ranks or args.width or args.hanoi):
-            parser.error("Select the approved live probe explicitly with --ranks, --width or --hanoi")
+        if not (args.suppression or args.ranks or args.width or args.hanoi):
+            parser.error("Select the approved run with --suppression, --ranks, --width or --hanoi")
         if not args.confirm_live_spend or args.max_spend_usd is None:
             parser.error("Live mode requires --confirm-live-spend --max-spend-usd 3.00")
     elif args.confirm_live_spend or args.max_spend_usd is not None:
         parser.error("Spend flags require --live")
     workspace = load_workspace()
-    if args.ranks:
+    if args.suppression:
+        load, tasks = load_suppression_design, "24 fresh boards, 3 prompts, 2 models, no retries"
+    elif args.ranks:
         load, tasks = load_rank_design, "one first move each, no retries"
     elif args.width:
         load, tasks = load_width_design, "one width judgment each, no retries"
@@ -229,7 +235,8 @@ def main(argv: list[str] | None = None) -> int:
         load, tasks = load_design, "2 short games included"
     config, data, trials = load(workspace.root / "experiments/visual_hanoi")
     rate = trials[0].model.rate
-    print(f"{config['id']}: {len(trials)} development trials, {tasks}")
+    kind = "calibration" if args.suppression else "development"
+    print(f"{config['id']}: {len(trials)} {kind} trials, {tasks}")
     print(f"Live cap ${MAX_BUDGET}. Maximum reservation per request "
           f"${rate.reserve_cost(rate.max_input_tokens, config['max_output_tokens'])}.")
     if not (args.dry_run or args.live):
@@ -238,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     session = RunSession(
         experiment_id="visual_hanoi", output_dir=workspace.root / "artifacts/runs/visual_hanoi",
         budget=workspace.budget, dry_run=not args.live, run_budget_usd=MAX_BUDGET,
-        provider_factory=provider, run_name=config["id"] if args.width or args.ranks else None,
+        provider_factory=provider, run_name=config["id"] if args.width or args.ranks or args.suppression else None,
     )
     print("Live" if args.live else "Offline oracle", session.run_dir, flush=True)
     try:

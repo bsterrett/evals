@@ -44,6 +44,21 @@ class RenderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             render_png("AB", "text", 0)
 
+    def test_diagram_pegs_keep_rounded_tops_and_flat_contacts(self):
+        # The exposed shaft meets the top disk or the platform at full width.
+        cases = [
+            (render_png("CBCBAB", "diagram", 42, numbered=numbered), (1, 3, 2))
+            for numbered in (False, True)
+        ]
+        cases.append((render_pair("diagram", "AB", (72, 92), ("purple", "teal")), (1, 1, 0)))
+        for data, heights in cases:
+            with Image.open(BytesIO(data)) as image:
+                for x, height in zip((128, 320, 512), heights):
+                    contact = 286 - 31 * height
+                    for edge in (x - 9, x + 8):
+                        self.assertGreater(min(image.getpixel((edge, 43))), 210)
+                        self.assertLess(max(image.getpixel((edge, contact - 1))), 180)
+
     def test_optional_ranks_only_change_disk_faces(self):
         # Disk ranks and projected front centers in drawing order, bottom to top per peg.
         for state, ranks, diagram_y, camera_y in (

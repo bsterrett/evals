@@ -1,0 +1,9 @@
+id = "visual-suppression-v1"
+layout_seed = 20261219
+order_seed = 20261220
+minimum_joint = 12
+
+# The current instruction is RECALL_SYSTEM. Append this sentence block only
+# for the explicit condition. The short condition replaces the instruction.
+explicit_suffix = "Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible. If uncertain, give your best guess immediately."
+short_instruction = "Answer immediately with only your next move. Do not use reasoning tokens."

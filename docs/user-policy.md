@@ -786,3 +786,22 @@ and asked to increase the shared ceiling.
 The [campaign increase](accounting.md#campaign-allocations) preserves the
 earlier allocations. Each paid run, including the probe, still needs its own
 approval. Provider funding is separate and has not been verified here.
+
+### Suppression before comparisons with reasoning enabled
+
+Scope is visual Hanoi. In the 2026-12-18 Codex discussion after reviewing
+the numbered-disk results, the user wrote
+
+> I eventually want to move on to allowing reasoning and doing this sort of
+> comparison. But I feel like we are not yet done with the non-reasoning portion.
+
+For the next suppression test the user added
+
+> Whatever size you had planned for the next test, or whatever size you would
+> have used, 4x it.
+
+This takes the original 36 requests to 144 for this comparison. Asked which
+meaning of 50% to use, the user chose “At least 50% usable overall, or 12 of
+24 boards where both models comply”. The [calibration plan](../experiments/visual_hanoi/protocols/suppression-v1.md)
+describes the proposed measure. The direction changes the sample size of
+this test, with no change to the overall budget or paid-run approval process.
