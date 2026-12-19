@@ -1,4 +1,4 @@
-"""Plan or exercise the development probe. Only explicit live mode can spend."""
+"""Plan or exercise visual Hanoi studies. Only explicit live mode can spend."""
 
 from __future__ import annotations
 
@@ -23,6 +23,8 @@ from eval_core.workspace import git_provenance, load_workspace
 
 from .board import distance, legal_moves, optimal_moves
 from .design import MAX_BUDGET, Trial, inspect_response, load_design, load_rank_design, reasoning_status, request_for
+from .factorial import BUDGET as FACTORIAL_BUDGET, STUDY as FACTORIAL_ID, load_factorial_design
+from .factorial_analysis import analyze as analyze_factorial
 from .suppression import coverage, load_suppression_design
 from .width import WidthTrial, load_width_design
 
@@ -135,7 +137,7 @@ def play(session: RunSession, trial: Trial, config: dict) -> dict:
 
 def write_transcripts(session: RunSession) -> None:
     """Human-readable transcript with the actual stimuli and no grading information."""
-    title = "Offline oracle walkthrough" if session.dry_run else "Development probe transcripts"
+    title = "Offline oracle walkthrough" if session.dry_run else "Visual Hanoi transcripts"
     lines = ["# " + title, "", session.run_id, ""]
     if session.events_path.is_file():
         for row in session.events_path.read_text(encoding="utf-8").splitlines():
@@ -161,10 +163,11 @@ def write_transcripts(session: RunSession) -> None:
 def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTrial], session: RunSession) -> None:
     revision = git_provenance(root)
     if not session.dry_run:
-        if session.run_budget_usd != MAX_BUDGET:
-            raise ValueError("Live probe requires the $3.00 session limit")
+        ceiling = FACTORIAL_BUDGET if config["id"] == FACTORIAL_ID else MAX_BUDGET
+        if session.run_budget_usd != ceiling or Decimal(config["budget_usd"]) != ceiling:
+            raise ValueError(f"Live run requires the ${ceiling} session limit")
         if revision["dirty"] or not revision["revision"]:
-            raise ValueError("Live probe requires the reviewed code and cases committed in a clean checkout")
+            raise ValueError("Live run requires the reviewed code and cases committed in a clean checkout")
         if not session.budget_settings.ledger.is_file():
             raise ValueError("Connect this checkout to the existing campaign ledger before live use")
     session.run_dir.mkdir(parents=True, exist_ok=False)
@@ -193,6 +196,8 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
                     raise ProviderError("Unverifiable token counts. Stop and inspect the raw response.")
         if config["id"] == "visual-suppression-v1":
             write_json(session.run_dir / "coverage.json", coverage(trials, results, config["minimum_joint"]))
+        elif config["id"] == FACTORIAL_ID:
+            write_json(session.run_dir / "factorial.json", analyze_factorial(trials, results))
         completed = True
     finally:
         write_transcripts(session)
@@ -207,25 +212,29 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     task = parser.add_mutually_exclusive_group()
+    task.add_argument("--factorial", action="store_true", help="run the matched prompt comparison")
     task.add_argument("--suppression", action="store_true", help="calibrate three suppression prompts")
     task.add_argument("--ranks", action="store_true", help="compare plain and numbered images with exact text")
     task.add_argument("--width", action="store_true", help="compare disk widths without asking for moves")
     task.add_argument("--hanoi", action="store_true", help="select the original gameplay probe")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="exercise all trials with an offline oracle")
-    mode.add_argument("--live", action="store_true", help="send development cases after run approval")
-    parser.add_argument("--max-spend-usd", choices=["3.00", "3"])
+    mode.add_argument("--live", action="store_true", help="send the selected cases after run approval")
+    parser.add_argument("--max-spend-usd", choices=["3.00", "3", "12", "12.00"])
     parser.add_argument("--confirm-live-spend", action="store_true")
     args = parser.parse_args(argv)
+    ceiling = FACTORIAL_BUDGET if args.factorial else MAX_BUDGET
     if args.live:
-        if not (args.suppression or args.ranks or args.width or args.hanoi):
-            parser.error("Select the approved run with --suppression, --ranks, --width or --hanoi")
-        if not args.confirm_live_spend or args.max_spend_usd is None:
-            parser.error("Live mode requires --confirm-live-spend --max-spend-usd 3.00")
+        if not (args.factorial or args.suppression or args.ranks or args.width or args.hanoi):
+            parser.error("Select the approved run with --factorial, --suppression, --ranks, --width or --hanoi")
+        if not args.confirm_live_spend or Decimal(args.max_spend_usd or "0") != ceiling:
+            parser.error(f"Live mode requires --confirm-live-spend --max-spend-usd {ceiling}")
     elif args.confirm_live_spend or args.max_spend_usd is not None:
         parser.error("Spend flags require --live")
     workspace = load_workspace()
-    if args.suppression:
+    if args.factorial:
+        load, tasks = load_factorial_design, "48 boards, 6 core + 9 exploratory prompts, 2 models, no retries"
+    elif args.suppression:
         load, tasks = load_suppression_design, "24 fresh boards, 3 prompts, 2 models, no retries"
     elif args.ranks:
         load, tasks = load_rank_design, "one first move each, no retries"
@@ -235,17 +244,17 @@ def main(argv: list[str] | None = None) -> int:
         load, tasks = load_design, "2 short games included"
     config, data, trials = load(workspace.root / "experiments/visual_hanoi")
     rate = trials[0].model.rate
-    kind = "calibration" if args.suppression else "development"
+    kind = "factorial" if args.factorial else "calibration" if args.suppression else "development"
     print(f"{config['id']}: {len(trials)} {kind} trials, {tasks}")
-    print(f"Live cap ${MAX_BUDGET}. Maximum reservation per request "
+    print(f"Live cap ${ceiling}. Maximum reservation per request "
           f"${rate.reserve_cost(rate.max_input_tokens, config['max_output_tokens'])}.")
     if not (args.dry_run or args.live):
         print("Plan only. No provider or ledger opened.")
         return 0
     session = RunSession(
         experiment_id="visual_hanoi", output_dir=workspace.root / "artifacts/runs/visual_hanoi",
-        budget=workspace.budget, dry_run=not args.live, run_budget_usd=MAX_BUDGET,
-        provider_factory=provider, run_name=config["id"] if args.width or args.ranks or args.suppression else None,
+        budget=workspace.budget, dry_run=not args.live, run_budget_usd=ceiling,
+        provider_factory=provider, run_name=config["id"] if config["id"] != "visual-hanoi-dev-v1" else None,
     )
     print("Live" if args.live else "Offline oracle", session.run_dir, flush=True)
     try:

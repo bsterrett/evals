@@ -314,3 +314,20 @@ computation occurred.
 The 30 files listed in `artifact_checksums.json` verified under the local
 `artifacts/runs/visual_hanoi/<run-id>/` directory. The SHA-256 of `events.jsonl`
 is `6b7b832c5c6e33a4868eb985a85dae71bdfaaf17004b89f04fb6578875a40f20`.
+
+## Planning language and guessing
+
+Prospective [comparison](../protocols/factorial-v1.md), 2026-12-19. The
+user raised the [concern about prohibiting planning](#suppression-calibration)
+and supplied the independent Fable proposals for the
+[combined prompt bank](../README.md#review-of-the-prompt-candidates).
+
+- **Question.** If the prompt prohibits only writing out plans and checks,
+  or omits those prohibitions, will both Astras give more optimal first
+  moves with zero reported reasoning tokens?
+- **User's prediction.** “I expect that Astra's performance will improve,
+  even in cases where there are no thinking tokens, across both 6.2 and 6.3.
+  It might improve more in 6.3 than it does in 6.2.”
+- **Meaningful gain.** “a 20% jump would be meaningful to me.” The question
+  used an absolute change in percentage points. The protocol interprets the
+  answer as 20 points on each model's rate across assigned requests.

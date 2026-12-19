@@ -13,14 +13,60 @@ The [rank comparison](notes/findings.md#numbered-disk-control) yielded only
 two matched zero-count cases. The [calibration](protocols/suppression-v1.md)
 tested three common system instructions on 24 fresh boards. Only the explicit
 prompt met the [first-reply coverage criterion](notes/findings.md#which-prompts-qualified).
-The effect of prohibiting planning on move quality remains open. The
-[protocol map](protocols/README.md) records the scope.
+The [next comparison](protocols/factorial-v1.md) tests whether changing the
+planning language improves the chance of an optimal move with zero reported
+reasoning tokens. See the [protocol map](protocols/README.md) for scope.
 
 **Rendering correction, 2026-12-18.** The user noticed that the drawn pegs
 looked rounded where they met the disks. Flat diagrams now have square
 contacts at the disk or platform and rounded free ends. This also applies to
 isolated disk comparisons. The camera projection is unchanged. For earlier
 diagrams use the saved PNGs or the renderer at the original run commit.
+
+### Review of the prompt candidates
+
+The user requested independent proposals and supplied seven from Fable
+(Claude Code, version unspecified). The [prompt collection](notes/prompt-candidates.toml)
+preserves both authors' wording. Of 14 proposed prompts, 13 are distinct.
+`fable_02` and `codex_03` have identical system text and count once.
+The two earlier references, `explicit` and `short`, bring the total to 15.
+
+**Six core prompts.** The two sets together vary how the prompt
+describes planning, verification and reconsideration, crossed with whether
+it invites a guess. All six retain the scratch-space restriction, immediate
+recall and explicit zero-token rule.
+
+| Treatment of the three activities | Guess invited | Guess sentence omitted |
+| --- | --- | --- |
+| Prohibit the activities | `explicit` | `codex_03` = `fable_02` |
+| Prohibit writing them out | `fable_01` | `fable_03` |
+| Omit all three prohibitions | `codex_02` | `codex_04` |
+
+Within either column, compare the rows. Across columns, check whether
+removing the guessing sentence has the same effect in each row. The
+contrasts measure the effects of words on observable responses. They cannot
+show whether a model planned internally. `codex_01` separately removes just
+the planning ban.
+
+Fable's selection concern matters. In the [previous calibration](notes/findings.md#move-quality),
+all four boards lost to positive counts under `explicit` had the same
+optimal move, C→B. Report joint coverage, the fraction of all assigned
+responses that were both optimal and compliant, and accuracy on shared
+compliant boards with their denominators. The latter is a selected subset.
+
+Other proposed comparisons have different interpretations.
+
+- `fable_04` adds one eligibility sentence to `short`. It can test that edit.
+  Meeting a coverage threshold alone cannot establish minimal interference.
+- `fable_05` removes immediate recall while encouraging planning. Compare
+  `codex_04` with `codex_05` to add encouragement while keeping recall fixed.
+  `fable_06` bundles study disclosure, scoring and accuracy instructions.
+  Either may be useful as a whole prompt.
+- `fable_07` repeats the task in the system message and adds an attention cue.
+  The [adapter used in calibration](https://github.com/bsterrett/evals/blob/e9b1eaa162a25c27dab2431006e874b7b610a5f9/src/eval_core/providers/openai.py#L46-L55)
+  already puts user text before the image. This edit cannot test whether
+  telling the model the task before showing the image helps. The adapter
+  establishes request order only.
 
 ## Numbered-disk control
 
@@ -206,6 +252,8 @@ uv run --no-sync python -m visual_hanoi.probe --ranks
 uv run --no-sync python -m visual_hanoi.probe --ranks --dry-run
 uv run --no-sync python -m visual_hanoi.probe --suppression
 uv run --no-sync python -m visual_hanoi.probe --suppression --dry-run
+uv run --no-sync python -m visual_hanoi.probe --factorial
+uv run --no-sync python -m visual_hanoi.probe --factorial --dry-run
 ```
 
 Runs go under `artifacts/runs/visual_hanoi/<run-id>/` and stay local. Read
@@ -214,12 +262,14 @@ Runs go under `artifacts/runs/visual_hanoi/<run-id>/` and stay local. Read
 `manifest.json` pins the cases, settings, dependencies and source identity.
 `status.json` and `artifact_checksums.json` record completion and file hashes.
 
-Select calibration with `--suppression`, the numbered-disk control with
+Select the planning-language comparison with `--factorial`, the earlier
+calibration with `--suppression`, the numbered-disk control with
 `--ranks`, the width probe with `--width` or the original gameplay probe
 with `--hanoi`. Only offline mode defaults
 to gameplay. Live use requires separate
 approval, the reviewed commit pushed first, the
 shared ledger, a configured `OPENAI_API_KEY` in the process environment, and
-all three explicit flags `--live --confirm-live-spend --max-spend-usd 3.00`.
+all three explicit flags `--live --confirm-live-spend --max-spend-usd 3.00`
+for the earlier studies. Only `--factorial` requires `12.00` as its limit.
 After a paid run, review the raw transcripts with the user before analysis
 or designing a further run.

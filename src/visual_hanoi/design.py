@@ -48,11 +48,11 @@ def _surface(state: str) -> list[tuple[int, int | None]]:
     return [(len(s), s[-1] if s else None) for s in stacks(state).values()]
 
 
-def astra_models(config: dict) -> list[ModelConfig]:
-    """Apply the same model identities and pricing to the development probes."""
+def astra_models(config: dict, *, budget: Decimal = MAX_BUDGET) -> list[ModelConfig]:
+    """Apply the same model identities and pricing with each design's fixed ceiling."""
     if (config["models"] != MODEL_IDS or config["effort"] != "low"
-            or Decimal(config["budget_usd"]) != MAX_BUDGET or config["max_output_tokens"] != 4096):
-        raise ValueError("Expected the two-model, development-only probe settings")
+            or Decimal(config["budget_usd"]) != budget or config["max_output_tokens"] != 4096):
+        raise ValueError("Unexpected Astra settings or spending ceiling")
     p = config["pricing"]
     return [
         ModelConfig(name, "openai", name, RateCard(

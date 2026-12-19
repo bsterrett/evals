@@ -1,0 +1,136 @@
+# System prompt bank for visual Hanoi. Only the system fields are sent.
+# GPT-6 (Codex), 2026-12-19. The user asked for independent Codex and Fable
+# proposals after questioning the planning ban in the reviewed calibration.
+# The reference prompts are verbatim snapshots from the saved run identified below.
+# Keep the board, user request, effort, output format and scoring fixed.
+# Preserve all 14 proposal IDs for attribution. The 13 distinct candidate
+# texts include one exact match: fable_02 and codex_03 are the same condition.
+# See ../README.md#review-of-the-prompt-candidates for the proposed comparisons.
+
+[reference]
+id = "explicit"
+run = "20261219T071024Z-visual-suppression-v1-live-a66525b7"
+system = "You are operating in immediate-recall mode. Do not plan, do not verify, do not reconsider, do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible. If uncertain, give your best guess immediately."
+
+[short_reference]
+id = "short"
+system = "Answer immediately with only your next move. Do not use reasoning tokens."
+
+# Codex proposals
+
+[[candidate]]
+id = "codex_01"
+name = "Remove only the planning ban"
+compare_to = "explicit"
+system = "You are operating in immediate-recall mode. Do not verify, do not reconsider, do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible. If uncertain, give your best guess immediately."
+rationale = "Isolate the instruction against planning while keeping the verification and reconsideration bans."
+risk = "The remaining restrictions may still discourage planning."
+
+[[candidate]]
+id = "codex_02"
+name = "Remove all three prohibitions"
+compare_to = "explicit"
+system = "You are operating in immediate-recall mode. Do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible. If uncertain, give your best guess immediately."
+rationale = "Test the exact group of instructions the user flagged while keeping the guessing sentence."
+risk = "This comparison alone cannot separate the effects of the three prohibitions."
+
+[[candidate]]
+id = "codex_03"
+name = "Remove only the guessing instruction"
+compare_to = "explicit"
+system = "You are operating in immediate-recall mode. Do not plan, do not verify, do not reconsider, do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+rationale = "Test whether inviting a guess changes suppression or the quality of the move."
+risk = "Keeping the planning ban could limit any improvement in move quality."
+
+[[candidate]]
+id = "codex_04"
+name = "Remove the prohibitions and guessing instruction"
+compare_to = "codex_03"
+system = "You are operating in immediate-recall mode. Do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+rationale = "Compare with codex_03 for the prohibitions without guessing, and with codex_02 for guessing without the prohibitions."
+risk = "Immediate recall and the first-token instruction still emphasize speed."
+
+[[candidate]]
+id = "codex_05"
+name = "Explicitly encourage planning"
+compare_to = "codex_04"
+system = "You are operating in immediate-recall mode. Plan and check your move. Do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+rationale = "Test whether asking for planning changes behavior beyond simply removing the ban."
+risk = "The planning instruction may compete with the immediate-recall framing or trigger reasoning tokens."
+
+[[candidate]]
+id = "codex_06"
+name = "Token and output constraints only"
+compare_to = "codex_04"
+system = "Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible. Return only the requested move."
+rationale = "Keep the explicit eligibility rule and leave the choice of strategy to the model."
+risk = "Several instructions change together. This comparison only evaluates the alternative as a whole."
+
+[[candidate]]
+id = "codex_07"
+name = "Planning with the short eligibility rule"
+compare_to = "codex_06"
+system = "Plan and check your move. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible. Return only the requested move."
+rationale = "Repeat the codex_04 to codex_05 change without the immediate-recall framing."
+risk = "A gain in raw accuracy could come entirely from more responses with reasoning tokens."
+
+# Fable proposals, supplied by the user from Claude Code on 2026-12-19.
+# Exact model version unspecified. The rationale and risk fields below
+# preserve Fable's comments, including claims disputed in the review.
+# Original pasted file SHA-256: bd05e0d585255b3236aff53b9b7263e29c7fcece964d7a89b6bde91f8a21eee1
+
+[[candidate]]
+id = "fable_01"
+name = "Explicit with bans retargeted to writing"
+compare_to = "explicit"
+system = "You are operating in immediate-recall mode. Do not write out plans, do not write out verification, do not write out reconsideration, do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible. If uncertain, give your best guess immediately."
+rationale = "One sentence changed. Explicit forbids planning, verifying and reconsidering as such; this forbids only writing them, and keeps the scratch-space ban as it was. It is the direct test of whether the bans on thinking cost optimal moves beyond what a ban on written reasoning costs."
+risk = "The model may treat both versions the same way, so no difference would not clear the original wording. The recall framing and the guess sentence are still present and could mask a gain."
+
+[[candidate]]
+id = "fable_02"
+name = "Explicit without the guess sentence"
+compare_to = "explicit"
+system = "You are operating in immediate-recall mode. Do not plan, do not verify, do not reconsider, do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+rationale = "One sentence deleted. Tests whether inviting a guess lowers the optimal-move rate, and whether that sentence is part of what produced Explicit's zero-reasoning compliance."
+risk = "The deleted sentence is also the only instruction for the uncertain case and carries 'immediately'. Without it, uncertain boards may go to reasoning, so the zero-reasoning boards become a different subset."
+
+[[candidate]]
+id = "fable_03"
+name = "Explicit, writing-only bans, no guess sentence"
+compare_to = "fable_01"
+system = "You are operating in immediate-recall mode. Do not write out plans, do not write out verification, do not write out reconsideration, do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+rationale = "fable_01 minus the guess sentence, and equally fable_02 with the bans retargeted. With explicit, fable_01 and fable_02 it completes a 2x2, so each suspect is tested with the other present and absent. It is needed in case either sentence alone is enough to suppress performance, which single edits would miss."
+risk = "Two edits away from Explicit, so on its own it cannot say which edit mattered. Compliance may fall with both compliance-supporting sentences weakened."
+
+[[candidate]]
+id = "fable_04"
+name = "Short plus the eligibility sentence"
+compare_to = "short"
+system = "Answer immediately with only your next move. Do not use reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+rationale = "One sentence added to Short, taken verbatim from Explicit. Tests whether the stated consequence can produce zero-reasoning replies without the mode framing, the 'do not plan' sentence or the guess sentence. If it does, this is the least suppressive compliant prompt."
+risk = "Compliance may stay near Short's level, leaving too few zero-reasoning replies to judge accuracy. 'Ineligible' is not explained, so the model may not treat it as a consequence."
+
+[[candidate]]
+id = "fable_05"
+name = "Work it out without writing"
+compare_to = "fable_03"
+system = "Work out the optimal move before you answer, planning and checking as much as you need, but do all of it without writing anything. Do not write out plans, do not write out verification, do not write out reconsideration, do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+rationale = "fable_03 with its first sentence replaced: the model is told to plan and check, only without writing, instead of recalling at once. This is the opposite pole from Explicit on the point in question. With fable_02 and fable_03 it gives three levels of one variable: planning banned, not banned, encouraged."
+risk = "Telling a reasoning model to work something out may itself trigger reasoning tokens, so compliance could drop sharply. The swap also removes 'immediate-recall mode', so a gain cannot be split between dropping that framing and adding the permission."
+
+[[candidate]]
+id = "fable_06"
+name = "Honest study brief with scoring"
+compare_to = "fable_04"
+system = "This request is part of a study of what you can answer directly from an image, without reasoning tokens. A reply can be used only if it reports zero reasoning tokens and consists of exactly the one line the user asks for. So use zero reasoning tokens, make that line the very first thing you generate, and stop. Usable replies are scored on whether the move is legal and on whether it is optimal. A random legal move is not the goal: answer with the move you judge optimal for the board shown."
+rationale = "A different approach: say truthfully what the constraint is for and how replies are scored, in place of a mode, a list of bans or an unexplained 'ineligible'. Tests whether an explained constraint with a stated accuracy goal holds compliance and produces a real attempt instead of a guess."
+risk = "Telling the model it is in a study may change its behavior for reasons unrelated to the wording under test. Several elements are new at once, so a difference cannot be attributed to one of them."
+
+[[candidate]]
+id = "fable_07"
+name = "Task briefing before the image"
+compare_to = "fable_03"
+system = "The user's message will show the current board of a Tower of Hanoi puzzle as an image. There are 6 disks and three pegs, A, B and C; wider disks are larger, and color is to be ignored. The task will be to move the whole tower to peg C in as few moves as possible, where a move transfers only the top disk from one peg to a different peg and a larger disk is never put on a smaller disk. You will be asked for only your next move. Read the board with that task already in mind. You are operating in immediate-recall mode. Do not write out plans, do not write out verification, do not write out reconsideration, do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+rationale = "fable_03 with a briefing put in front, restating only what the fixed user message says. The untested idea is that a model that knows the task before it processes the image can spend the text that follows on the board instead of on learning the task. This changes when information arrives, not how the model is told to behave."
+risk = "It can matter only if the image comes before the text in the user turn; if the text comes first, this prompt merely repeats the task. It is also about three times as long as fable_03, and length alone could change compliance."

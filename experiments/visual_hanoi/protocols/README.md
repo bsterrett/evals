@@ -1,5 +1,10 @@
 # Visual Hanoi protocols
 
+[Planning language and guessing v1](factorial-v1.md) is the prospective
+protocol for a six-prompt test on 48 fresh boards. Nine further prompts
+share those boards for exploration. The [prompt bank](../notes/prompt-candidates.toml)
+and [configuration](../configs/factorial-v1.toml) fix the wording and seeds.
+
 [Suppression calibration v1](suppression-v1.md) is the frozen protocol for
 the [approved 144-request comparison](../notes/findings.md#suppression-calibration). The three earlier
 [development probes](../notes/findings.md) used their own recorded methods.
