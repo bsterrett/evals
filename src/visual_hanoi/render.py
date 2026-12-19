@@ -1,0 +1,81 @@
+"""Render the same three-peg board side-on or through an orthographic camera."""
+
+from io import BytesIO
+from math import cos, radians, sin, sqrt
+from random import Random
+
+from PIL import Image, ImageDraw, ImageFont
+
+from .board import stacks
+
+
+_COLORS = (
+    (43, 122, 206), (235, 98, 70), (19, 163, 142), (147, 95, 201),
+    (240, 169, 42), (199, 72, 136), (128, 173, 47),
+)
+
+
+def _shade(color, light):
+    return tuple(min(255, round(c * light)) for c in color)
+
+
+def render_png(state: str, view: str, palette: int) -> bytes:
+    """Each character gives one disk's peg, smallest disk first."""
+    board = stacks(state)
+    if len(state) < 2:
+        raise ValueError("Expected at least two disks")
+    if view not in ("diagram", "camera"):
+        raise ValueError("Expected diagram or camera")
+
+    colors = list(_COLORS)
+    Random(palette).shuffle(colors)
+    scale = 3
+    image = Image.new("RGB", (640 * scale, 400 * scale), "#f7f9fb")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.load_default(size=29 * scale)
+    yaw, elevation = (radians(6), radians(16)) if view == "camera" else (0, 0)
+
+    def project(x, depth, height):
+        # Orthographic projection preserves relative disk diameters across pegs.
+        u = x * cos(yaw) + depth * sin(yaw)
+        v = (depth * cos(yaw) - x * sin(yaw)) * sin(elevation) - height * cos(elevation)
+        return round((320 + u) * scale), round((286 + v) * scale)
+
+    def cylinder(x, bottom, top, radius, color):
+        cx, base = project(x, 0, bottom)
+        _, rim = project(x, 0, top)
+        r = radius * scale
+        if view == "diagram":
+            draw.rounded_rectangle((cx - r, rim, cx + r, base), 4 * scale, color,
+                                   outline=_shade(color, 0.78), width=scale)
+            return
+        # A vertical cylinder projects to two elliptical caps joined by the
+        # visible half of its wall. Shade by the wall normal in camera space.
+        rise = round(r * sin(elevation))
+        for dx in range(-r, r + 1):
+            nx = dx / r
+            nz = sqrt(1 - nx * nx)
+            offset = round(rise * nz)
+            light = 0.65 + 0.39 * max(0, 0.84 * nz - 0.54 * nx)
+            draw.line((cx + dx, rim, cx + dx, base + offset), fill=_shade(color, light))
+        draw.ellipse((cx - r, rim - rise, cx + r, rim + rise), _shade(color, 1.09),
+                     outline=_shade(color, 1.18), width=scale)
+        draw.arc((cx - r, base - rise, cx + r, base + rise), 0, 180, _shade(color, 0.63), scale)
+
+    corners = [(-294, -94), (294, -94), (294, 94), (-294, 94)]
+    upper = [project(x, z, 0) for x, z in corners]
+    lower = [project(x, z, -14) for x, z in corners]
+    draw.polygon(upper[2:] + lower[2:][::-1], "#9daebe")
+    draw.polygon([upper[0], upper[3], lower[3], lower[0]], "#8194a9")
+    draw.polygon(upper, "#d5dfe8")
+    for peg, x in zip("ABC", (-192, 0, 192)):
+        disks = board[peg]
+        for level, disk in enumerate(disks):
+            cylinder(x, 31 * level, 31 * (level + 1), 16 + 10 * disk, colors[disk - 1])
+        cylinder(x, 31 * len(disks), 243, 9, (113, 133, 151))
+        cx, _ = project(x, 0, 0)
+        draw.text((cx, 358 * scale), peg, "#26384a", font=font, anchor="mm", stroke_width=scale)
+
+    out = BytesIO()
+    image.resize((640, 400), Image.Resampling.LANCZOS).save(out, format="PNG")
+    return out.getvalue()

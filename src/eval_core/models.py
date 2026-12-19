@@ -73,6 +73,7 @@ class GenerationRequest:
     metadata: dict[str, Any] = field(default_factory=dict)
     # Optional system-level instructions (OpenAI `instructions`, Anthropic `system`).
     system: str | None = None
+    image_png: bytes | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True)

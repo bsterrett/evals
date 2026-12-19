@@ -81,6 +81,8 @@ class RunSession:
         *,
         trial_id: str,
     ) -> tuple[GenerationResponse, Decimal]:
+        if request.image_png is not None and model.provider != "openai":
+            raise ProviderError(f"Provider {model.provider!r} does not support PNG input")
         if not self.dry_run:
             age = (date.today() - model.rate.verified_at).days
             if not 0 <= age <= self.budget_settings.pricing_max_age_days:
@@ -105,6 +107,8 @@ class RunSession:
             "thinking_type": model.thinking_type,
             "prompt_sha256": hashlib.sha256(request.prompt.encode("utf-8")).hexdigest(),
         }
+        if request.image_png is not None:
+            call_meta["image_sha256"] = hashlib.sha256(request.image_png).hexdigest()
         if request.system is not None:
             call_meta["system_sha256"] = hashlib.sha256(request.system.encode("utf-8")).hexdigest()
         reservation: Reservation | None = None
@@ -212,8 +216,15 @@ class RunSession:
             raise ProviderError(reason)
 
         def reject_known_charge(reason: str) -> None:
+            status = "dry_run"
             if reservation is not None:
                 self.budget().settle_and_block(reservation, actual_cost, call_meta, reason)
+                # The ledger treats any over-reservation as uncertain instead of settled.
+                if actual_cost <= reservation.amount:
+                    self.run_spent_usd += actual_cost
+                    status = "settled_blocked"
+                else:
+                    status = "uncertain"
             append_jsonl(
                 self.events_path,
                 {
@@ -225,7 +236,7 @@ class RunSession:
                     "usage": asdict(response.usage),
                     "actual_usd": actual_cost if not self.dry_run else Decimal(),
                     "simulated_actual_usd": actual_cost if self.dry_run else None,
-                    "budget_status": "settled_blocked" if reservation is not None else "dry_run",
+                    "budget_status": status,
                 },
             )
             raise ProviderError(reason)

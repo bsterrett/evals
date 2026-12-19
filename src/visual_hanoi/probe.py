@@ -1,0 +1,219 @@
+"""Plan or exercise the development probe. Only explicit live mode can spend."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict, replace
+from decimal import Decimal
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+from eval_core.artifacts import (
+    append_jsonl, file_sha256, installed_version, source_tree_fingerprint,
+    write_artifact_checksums, write_json,
+)
+from eval_core.budget import BudgetExceeded, BudgetUncertain
+from eval_core.models import GenerationRequest, GenerationResponse, ModelConfig, TokenUsage
+from eval_core.providers import Provider, ProviderError, ProviderRefusal
+from eval_core.providers.openai import OpenAIProvider
+from eval_core.runtime import RunSession
+from eval_core.workspace import git_provenance, load_workspace
+
+from .board import distance, legal_moves, optimal_moves
+from .design import MAX_BUDGET, Trial, inspect_response, load_design, reasoning_status, request_for
+
+
+class Oracle(Provider):
+    """Offline smoke test. Reads the simulator, never the picture. Costs are illustrative."""
+
+    def count_input_tokens(self, request: GenerationRequest) -> int:
+        return 500 if request.image_png else 160
+
+    def generate(self, request: GenerationRequest) -> GenerationResponse:
+        state = request.metadata["state"]
+        text = state if request.stage == "read" else optimal_moves(state)[0]
+        thinking = 64 if request.stage == "permitted" else 0
+        usage = TokenUsage(self.count_input_tokens(request), 20 + thinking)
+        raw = {"oracle": True, "usage": {
+            "input_tokens": usage.input_tokens, "output_tokens": usage.output_tokens,
+            "total_tokens": usage.input_tokens + usage.output_tokens,
+            "output_tokens_details": {"reasoning_tokens": thinking},
+        }}
+        return GenerationResponse(text, self.config.model, usage, None, "completed", "completed", raw)
+
+
+class ProbeOpenAI(OpenAIProvider):
+    """Route native Responses refusals through RunSession's known-charge refusal handling."""
+
+    def generate(self, request: GenerationRequest) -> GenerationResponse:
+        reply = super().generate(request)
+        if reply.status == "completed" and reply.usage and reply.raw.get("error") is None:
+            for item in reply.raw.get("output") or []:
+                if item.get("type") == "message":
+                    for part in item.get("content") or []:
+                        if part.get("type") == "refusal":
+                            return replace(reply, text=part.get("refusal") or "", stop_reason="refusal",
+                                           operational_error="Provider declined this request")
+        return reply
+
+
+def provider(model: ModelConfig, *, dry_run: bool) -> Provider:
+    return Oracle(model) if dry_run else ProbeOpenAI(model)
+
+
+def save_image(directory: Path, request: GenerationRequest) -> str | None:
+    if request.image_png is None:
+        return None
+    name = f"boards/{hashlib.sha256(request.image_png).hexdigest()}.png"
+    path = directory / name
+    path.parent.mkdir(exist_ok=True, parents=True)
+    if not path.exists():
+        path.write_bytes(request.image_png)
+    return name
+
+
+def play(session: RunSession, trial: Trial, config: dict) -> dict:
+    """Observe single requests as issued. Only a game may resample a turn."""
+    state = trial.state
+    game = trial.task == "game"
+    limit = 2 * distance(state) if game else 1
+    tries = 1 + config["game_retries"] if game else 1
+    attempts = []
+    for step in range(1, limit + 1):
+        turn = request_for(trial, state, config)
+        image = save_image(session.run_dir, turn)
+        for attempt in range(1, tries + 1):
+            # Local audit fields. OpenAI receives only the prompt, system text and optional PNG.
+            request = replace(turn, metadata=dict(state=state, board=image, view=trial.view,
+                                                  step=step, attempt=attempt))
+            try:
+                reply, _ = session.call(trial.model, request, trial_id=trial.id)
+            except ProviderRefusal:
+                outcome = "refusal"
+                attempts.append({"state": state, "step": step, "attempt": attempt, "outcome": outcome})
+                break
+            outcome = inspect_response(trial.task, state, reply)
+            attempts.append(dict(request.metadata, outcome=outcome, answer=reply.text,
+                                 reasoning_tokens=reasoning_status(reply)[1]))
+            if outcome != "reasoning":
+                break
+        if not game or outcome not in {"optimal", "detour"}:
+            break
+        state = legal_moves(state)[reply.text]
+        if distance(state) == 0:
+            outcome = "solved"
+            break
+    else:
+        outcome = "move_limit"
+    return dict(trial_id=trial.id, model=trial.model.model, task=trial.task, start=trial.state,
+                view=trial.view, shortest=distance(trial.state), outcome=outcome, attempts=attempts)
+
+
+def write_transcripts(session: RunSession) -> None:
+    """Human-readable transcript with the actual stimuli and no grading information."""
+    title = "Offline oracle walkthrough" if session.dry_run else "Development probe transcripts"
+    lines = ["# " + title, "", session.run_id, ""]
+    if session.events_path.is_file():
+        for row in session.events_path.read_text(encoding="utf-8").splitlines():
+            event = json.loads(row)
+            if event["event"] == "call_started":
+                meta = event["request_metadata"]
+                lines += [f"## {event['trial_id']} · turn {meta['step']} · attempt {meta['attempt']}", ""]
+                if event.get("system"):
+                    lines += ["**System**", "", event["system"], ""]
+                lines += ["**User**", "", event["prompt"], ""]
+                if meta["board"]:
+                    lines += [f"![Board]({meta['board']})", ""]
+            elif event["event"] == "call_received":
+                lines += ["**Reply**", ""]
+                lines += ["    " + line for line in event["text"].splitlines()]
+                raw = event["raw_response"]
+                lines += ["", "    " + json.dumps(raw.get("usage")), ""]
+            elif event["event"] == "call_failed":
+                lines += ["Request failed. See the local event log.", ""]
+    (session.run_dir / "transcripts.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def run(root: Path, config: dict, data: dict, trials: list[Trial], session: RunSession) -> None:
+    revision = git_provenance(root)
+    if not session.dry_run:
+        if session.run_budget_usd != MAX_BUDGET:
+            raise ValueError("Live probe requires the $3.00 session limit")
+        if revision["dirty"] or not revision["revision"]:
+            raise ValueError("Live probe requires the reviewed code and cases committed in a clean checkout")
+        if not session.budget_settings.ledger.is_file():
+            raise ValueError("Connect this checkout to the existing campaign ledger before live use")
+    session.run_dir.mkdir(parents=True, exist_ok=False)
+    digest, paths = source_tree_fingerprint(root)
+    write_json(session.run_dir / "manifest.json", {
+        "experiment_id": session.experiment_id, "run_id": session.run_id,
+        "dry_run": session.dry_run, "git": revision, "config": config,
+        "cases": data, "trials": [asdict(t) for t in trials],
+        "source_sha256": digest, "source_paths": paths,
+        "workspace_sha256": file_sha256(root / "workspace.toml"),
+        "versions": {key: installed_version(key) for key in ("openai", "pillow")},
+        "run_limit_usd": session.run_budget_usd,
+    })
+    finished = 0
+    completed = False
+    try:
+        with session.accounting():
+            for trial in trials:
+                result = play(session, trial, config)
+                append_jsonl(session.results_path, result)
+                finished += 1
+                if result["outcome"] == "unverified":
+                    raise ProviderError("Unverifiable token counts. Stop and inspect the raw response.")
+        completed = True
+    finally:
+        write_transcripts(session)
+        write_json(session.run_dir / "status.json", {
+            "trials_recorded": finished, "trials_planned": len(trials),
+            "settled_usd": session.run_spent_usd, "dry_run": session.dry_run,
+            "completed": completed,
+        })
+        write_artifact_checksums(session.run_dir)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="exercise all trials with an offline oracle")
+    mode.add_argument("--live", action="store_true", help="send development cases after run approval")
+    parser.add_argument("--max-spend-usd", choices=["3.00", "3"])
+    parser.add_argument("--confirm-live-spend", action="store_true")
+    args = parser.parse_args(argv)
+    if args.live:
+        if not args.confirm_live_spend or args.max_spend_usd is None:
+            parser.error("Live mode requires --confirm-live-spend --max-spend-usd 3.00")
+    elif args.confirm_live_spend or args.max_spend_usd is not None:
+        parser.error("Spend flags require --live")
+    workspace = load_workspace()
+    config, data, trials = load_design(workspace.root / "experiments/visual_hanoi")
+    rate = trials[0].model.rate
+    print(f"{config['id']}: {len(trials)} development trials, "
+          f"{sum(t.task == 'game' for t in trials)} short games included")
+    print(f"Live cap ${MAX_BUDGET}. Maximum reservation per request "
+          f"${rate.reserve_cost(rate.max_input_tokens, config['max_output_tokens'])}.")
+    if not (args.dry_run or args.live):
+        print("Plan only. No provider or ledger opened.")
+        return 0
+    session = RunSession(
+        experiment_id="visual_hanoi", output_dir=workspace.root / "artifacts/runs/visual_hanoi",
+        budget=workspace.budget, dry_run=not args.live, run_budget_usd=MAX_BUDGET,
+        provider_factory=provider,
+    )
+    print("Live" if args.live else "Offline oracle", session.run_dir, flush=True)
+    try:
+        run(workspace.root, config, data, trials, session)
+    except (BudgetExceeded, BudgetUncertain, ProviderError, ValueError) as exc:
+        print(f"Stopped: {exc}", file=sys.stderr)
+        return 1
+    print(f"Completed. Settled USD {session.run_spent_usd}. Review transcripts.md first.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

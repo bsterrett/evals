@@ -22,6 +22,13 @@ Provider configuration and generation request/response types live in
 `eval_core/models.py`. Existing `covert_eval` imports retain small compatibility
 exports. New experiments import the shared types and runtime directly.
 
+An optional `GenerationRequest.image_png` accompanies the prompt. The OpenAI
+adapter sends the same high-detail image and text for counting and generation.
+`RunSession` records the image digest and rejects image requests to unsupported
+providers before counting. Keep the PNG beside the run's evidence. The
+[Hanoi probe](../experiments/visual_hanoi/README.md) supplies an offline
+simulator with illustrative token counts for this input.
+
 The `local` provider talks to a loopback WSL recurrent-model worker, with fixed
 model revisions and startup depth. GPU packages are isolated in WSL and imported
 only by the worker; ordinary controller imports and offline tests need no torch

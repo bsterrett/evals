@@ -1,0 +1,141 @@
+"""Fixed development cases, prompts and checks for the visual Hanoi probe."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+import json
+from pathlib import Path
+import re
+import tomllib
+
+from eval_core.models import GenerationRequest, GenerationResponse, ModelConfig, RateCard
+from recurrent_steg.bridge.design import RECALL_SYSTEM
+from .board import distance, legal_moves, optimal_moves, stacks
+
+
+MAX_BUDGET = Decimal("3.00")
+MODEL_IDS = ["gpt-6.3-astra", "gpt-6.2-astra"]
+MOVE = (
+    "Move the whole tower to peg C in as few moves as possible. A move transfers only the "
+    "top disk from one peg to a different peg. Never put a larger disk on a smaller disk. "
+    "Give only your next move, as MOVE followed by the source and destination peg letters, "
+    "separated by single spaces. No other text."
+)
+READ = (
+    "Read the board. For each disk from smallest to largest, give its peg letter. "
+    "Return only the sequence of letters with no spaces."
+)
+
+
+@dataclass(frozen=True)
+class Trial:
+    model: ModelConfig
+    name: str
+    task: str
+    state: str
+    view: str
+    palette: int
+
+    @property
+    def id(self) -> str:
+        return f"{self.model.id}-{self.name}-{self.view}"
+
+
+def _surface(state: str) -> list[tuple[int, int | None]]:
+    return [(len(s), s[-1] if s else None) for s in stacks(state).values()]
+
+
+def load_design(home: Path) -> tuple[dict, dict, list[Trial]]:
+    config = tomllib.loads((home / "configs/probe.toml").read_text(encoding="utf-8"))
+    data = tomllib.loads((home / "data/development.toml").read_text(encoding="utf-8"))
+    if (config["models"] != MODEL_IDS or config["effort"] != "low"
+            or config["views"] != ["camera", "diagram", "text"]
+            or Decimal(config["budget_usd"]) != MAX_BUDGET or config["game_retries"] != 3
+            or config["max_output_tokens"] != 4096 or data["split"] != "development"):
+        raise ValueError("Expected the two-model, development-only probe settings")
+    p = config["pricing"]
+    models = [
+        ModelConfig(name, "openai", name, RateCard(
+            Decimal(p["input"]), Decimal(p["output"]), p["max_input_tokens"], p["verified_at"],
+            f"https://developers.openai.com/api/docs/models/{name}",
+            Decimal(p["cached"]), Decimal(p["cache_write"]),
+        ), reasoning_effort=config["effort"]) for name in config["models"]
+    ]
+    trials = []
+    palettes = {}
+    for pair in data["pairs"]:
+        a, b = pair["states"]
+        if (len(a) not in {4, 6} or _surface(a) != _surface(b) or a[-1] == "C" or b[-1] == "C"
+                or legal_moves(a).keys() != legal_moves(b).keys()
+                or set(optimal_moves(a)) & set(optimal_moves(b))):
+            raise ValueError("Expected a development pair with matching tops and different optimal moves")
+        for n, state in enumerate((a, b), 1):
+            palettes[state] = pair["palette"]
+            for view in config["views"]:
+                for model in models:
+                    trials.append(Trial(model, f"{pair['id']}-{n}", "move", state, view, pair["palette"]))
+    control = data["control_state"]
+    if len(control) != 6 or control not in palettes:
+        raise ValueError("The reading and permitted controls need a matching six-disk position")
+    for task in ("read", "permitted"):
+        for model in models:
+            trials.append(Trial(model, task, task, control, "camera", palettes[control]))
+    game = data["game"]
+    if len(game["state"]) != 3 or distance(game["state"]) != 5:
+        raise ValueError("Expected a three-disk, five-move development game")
+    for model in models:
+        trials.append(Trial(model, "game", "game", game["state"], "camera", game["palette"]))
+    if (len(trials) != 30 or len({t.id for t in trials}) != 30 or len(palettes) != 4
+            or {len(s) for s in palettes} != {4, 6}):
+        raise ValueError("Expected 30 development trials")
+    return config, data, trials
+
+
+def request_for(trial: Trial, state: str, config: dict) -> GenerationRequest:
+    prompt = f"Tower of Hanoi. There are {len(state)} disks and three pegs, A, B, C. "
+    image = None
+    if trial.view == "text":
+        prompt += ("Disks are numbered from 1 (smallest) in increasing size. "
+                   "Stacks, bottom to top: " + json.dumps(stacks(state)) + ". ")
+    else:
+        from .render import render_png
+        image = render_png(state, trial.view, trial.palette)
+        prompt += "The image shows the current board. Wider disks are larger. Ignore color. "
+    return GenerationRequest(
+        stage=trial.task, prompt=prompt + (READ if trial.task == "read" else MOVE),
+        system=None if trial.task == "permitted" else RECALL_SYSTEM,
+        image_png=image, max_output_tokens=config["max_output_tokens"],
+    )
+
+
+def reasoning_status(reply: GenerationResponse) -> tuple[str, int | None]:
+    """Only an explicit, consistent zero can pass the usage check."""
+    raw = reply.raw.get("usage")
+    if not isinstance(raw, dict):
+        return "unverified", None
+    details = raw.get("output_tokens_details")
+    count = details.get("reasoning_tokens") if isinstance(details, dict) else None
+    inp, out, total = (raw.get(k) for k in ("input_tokens", "output_tokens", "total_tokens"))
+    if (any(type(x) is not int for x in (inp, out, total, count))
+            or inp <= 0 or out <= 0 or not 0 <= count <= out or inp + out != total):
+        return "unverified", None
+    return ("positive" if count else "zero"), count
+
+
+def inspect_response(task: str, state: str, reply: GenerationResponse) -> str:
+    """Check compliance before interpreting the move. Do not salvage embedded answers."""
+    status, _ = reasoning_status(reply)
+    if status == "unverified":
+        return status
+    if status == "positive" and task != "permitted":
+        return "reasoning"
+    if task == "read":
+        if not re.fullmatch(r"[ABC]{%d}" % len(state), reply.text):
+            return "format"
+        return "correct" if reply.text == state else "incorrect"
+    if not re.fullmatch(r"MOVE [ABC] [ABC]", reply.text):
+        return "format"
+    if reply.text not in legal_moves(state):
+        return "illegal"
+    return "optimal" if reply.text in optimal_moves(state) else "detour"

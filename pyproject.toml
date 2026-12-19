@@ -13,6 +13,7 @@ authors = [{ name = "Experiment authors" }]
 dependencies = []
 
 [project.optional-dependencies]
+visual-hanoi = ["pillow>=11.3"]
 providers = [
   "anthropic>=1.0.0",
   "openai>=2.28.0",
@@ -28,5 +29,5 @@ eval-local-worker = "eval_core.local.worker:main"
 eval_recurrent_dory = "eval_core.local.dory_plugin:register"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/covert_eval", "src/distress_monitor", "src/eval_core", "src/recurrent_retrofit", "src/recurrent_steg"]
+packages = ["src/covert_eval", "src/distress_monitor", "src/eval_core", "src/recurrent_retrofit", "src/recurrent_steg", "src/visual_hanoi"]
 

@@ -1,0 +1,1 @@
+"""Offline visual Hanoi checks."""

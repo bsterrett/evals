@@ -3,6 +3,10 @@
 Study design and API review, 2026-12-18. GPT-6 (Codex) did the work with
 GPT-6 subagents. No model was tested here.
 
+The [experiment README](../../experiments/visual_hanoi/README.md) describes the
+first development probe and its narrower scope. The comparisons and statistical
+options below describe the broader study.
+
 - The user pointed to reports about interpreting physical spaces and asked,
   “I am interested to make a test that checks how many disks Astra 6.3 can sort
   with no thinking compared to other frontier models.”
@@ -67,7 +71,8 @@ All ten models take both evaluations on matched starting positions.
 The primary comparison has a planned sample of 200 games. The disk count,
 reliability cutoff, retry rule and sample sizes for the other comparisons
 remain open. The [study budget](../user-policy.md#visual-hanoi-budget) is
-$150 including the proposed $3 exploratory probe. No run has been approved.
+$150 including the [approved development probe](../../experiments/visual_hanoi/notes/findings.md).
+The confirmatory study remains unapproved.
 
 ## Model list
 
@@ -150,8 +155,8 @@ report both treatments on puzzles. [Gould et al., Appendix D.38](https://arxiv.o
 retry the offending turn up to three times on TerminalBench, then discard
 the trajectory if the violation persists.
 
-**Proposed adaptation for suppressed conditions.** Exclude a response with reported reasoning or visible
-working before scoring its move. Keep the board fixed and retry up to three
+**Proposed adaptation for the full study.** Exclude a response with reported
+reasoning or visible working before scoring its move. Keep the board fixed and retry up to three
 times with identical inputs in fresh requests. Never pass rejected replies
 forward. Score the first compliant move even if poor. An illegal or malformed
 answer without reasoning fails the single-move item or ends the game. Log
@@ -331,6 +336,6 @@ errors accumulating over a long game.
 - PLAR's [hosted backend](https://github.com/AmirAbaskohi/PLAR/blob/a286cdf241b572c715c3136e222524d5069fec6a/src/backends.py#L181-L230)
   forwards provider settings. Its local zero-token control cannot force a
   hosted API to disable thinking. Its usage fallback can turn missing reasoning
-  data into an apparent zero. The workspace's [generation request](../../src/eval_core/models.py)
-  currently carries a text prompt. Image input and accounting would need wiring
-  before a paid run here.
+  data into an apparent zero. The first probe adds PNG input to the shared
+  [OpenAI provider](../../src/eval_core/providers/openai.py) for counting
+  and generation. Other providers still need separate image and usage checks.

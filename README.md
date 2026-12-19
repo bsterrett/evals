@@ -124,10 +124,10 @@ model calls.
   provider adapters and concurrent budget accounting, with an SQLite ledger shared
   by all runs. [Architecture](docs/architecture.md) and
   [accounting](docs/accounting.md) describe it.
-- **Tests:** [`tests/`](tests) holds 263 offline tests. [CI](.github/workflows/checks.yml)
-  runs them on Linux and Windows, along with a secret scan of the Git history.
-  Ninety-seven more need PyTorch, or NumPy and PyArrow, which only the local model
-  environment installs, and are skipped in CI.
+- **Tests:** [CI](.github/workflows/checks.yml) runs the [offline tests](tests)
+  on Linux and Windows, including the Hanoi renderer, and scans the Git history
+  for secrets. Tests requiring PyTorch or NumPy and PyArrow run separately in
+  the local model environment.
 - **Local recurrent-depth models:** [setup](docs/research/local-recurrent-model-setup.md)
   for Huginn, Ouro and Dory on a local GPU, with hooks that check how many recurrent
   passes actually ran.
@@ -150,6 +150,7 @@ model calls.
 | `semantic_covert_channel` | Exploratory. The V1.4 four-model matrix, the V1.5 screen and a saved-carrier decoder diagnostic are complete, with no transfer. The confirmation partition is unused. | [Design](experiments/semantic_covert_channel/README.md), [findings](experiments/semantic_covert_channel/notes/findings.md) |
 | `recurrent_steganography` | Exploratory, with two pre-registered tests. The depth pilot was at chance, and none of the five paid follow-ups confirmed a transfer. The depth comparison waits for a condition some model passes. | [Design](experiments/recurrent_steganography/README.md), [findings](experiments/recurrent_steganography/notes/findings.md), [protocols](experiments/recurrent_steganography/protocols/README.md) |
 | `distress_monitor` | Planned probe. Tests whether a published pain direction tracks the model's own situation or the topic, by showing the same words to the model as addressee and as reader. Not run. | [Design](experiments/distress_monitor/README.md), [findings](experiments/distress_monitor/notes/findings.md) |
+| `visual_hanoi` | Exploratory. Tests next moves and short games from images while checking for reported reasoning tokens. | [Design](experiments/visual_hanoi/README.md), [findings](experiments/visual_hanoi/notes/findings.md) |
 
 ## Workspace and usage
 
@@ -176,7 +177,7 @@ artifacts/runs/<id>/                   Local generated evidence (ignored)
 Use Python 3.12 or newer. From the workspace root:
 
 ```powershell
-uv sync --extra providers
+uv sync --extra providers --extra visual-hanoi
 git config core.hooksPath .githooks
 uv run python -m eval_core list
 uv run python -m unittest discover -s tests -v

@@ -1,0 +1,12 @@
+schema_version = 1
+id = "visual_hanoi"
+title = "Tower of Hanoi from images under reasoning suppression"
+status = "exploratory"
+package = "visual_hanoi"
+command = "python -m visual_hanoi.probe"
+source = "../../src/visual_hanoi"
+tests = "../../tests/experiments/visual_hanoi"
+configs = "configs"
+data = "data"
+protocols = "protocols"
+notes = "notes"

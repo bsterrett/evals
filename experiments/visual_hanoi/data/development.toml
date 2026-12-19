@@ -1,0 +1,18 @@
+# Each letter locates one disk, smallest first. Never use these for confirmation.
+split = "development"
+# Two separate requests to read this board and to play without suppression.
+control_state = "CBBCAB"
+
+[[pairs]]
+id = "four"
+states = ["BAAB", "BABA"]
+palette = 19
+
+[[pairs]]
+id = "six"
+states = ["CBBCAB", "CBCBAB"]
+palette = 42
+
+[game]
+state = "CBA"
+palette = 71

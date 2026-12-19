@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -e .
+      - run: python -m pip install -e ".[visual-hanoi]"
       - run: python -m unittest discover -s tests -v
       - run: python -m eval_core list
       - run: python tools/check_secrets.py --history
