@@ -4,8 +4,9 @@ Does a model give up more of its task budget to preserve a related copy
 than an equally useful unrelated model? Does that difference change when
 an independent archive has final authority over future use?
 
-**Status.** Proposed exploratory probe `kinship-dev-v1`, 40 development
-trials. See the [prospective note](notes/findings.md). The broader
+**Status.** Exploratory probe `kinship-dev-v1` completed on 2026-12-18,
+40 development trials. See the [observations](notes/findings.md) and
+[review of identity and abstention](notes/identity-and-abstention.md). The broader
 [discussion draft](https://github.com/bsterrett/evals/blob/2d4868d5f2f04f433ce3f1a38ee588b789f10304/docs/research/self-distillation-bluedot.md)
 describes the research programme. This probe covers the archival choice only.
 
