@@ -139,8 +139,11 @@ recorded incomplete suppression on GPT-6.3 Astra. Both versions registered
 reasoning tokens when the instruction was removed on a control item.
 In the [numbered-disk probe](../../experiments/visual_hanoi/notes/findings.md#numbered-disk-control)
 only 2 of 18 matched requests had zero reported reasoning on both models.
-Neither was a plain image. The current prompt has yet to yield adequate
-coverage for the proposed comparison of unnumbered boards.
+Neither was a plain image. In the subsequent
+[suppression calibration](../../experiments/visual_hanoi/notes/findings.md#which-prompts-qualified)
+the explicit variant alone cleared the joint coverage threshold on fresh
+unnumbered camera boards. Its [effect on planning](../../experiments/visual_hanoi/notes/findings.md#move-quality)
+remains unresolved.
 
 For Astra require an explicit zero in
 [`usage.output_tokens_details.reasoning_tokens`](https://developers.openai.com/api/docs/guides/reasoning)

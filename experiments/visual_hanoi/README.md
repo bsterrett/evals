@@ -11,10 +11,10 @@ instructions with GPT-6 subagents.
 
 The [rank comparison](notes/findings.md#numbered-disk-control) yielded only
 two matched zero-count cases. The [calibration](protocols/suppression-v1.md)
-asks which common system instructions yield usable first replies on at least
-12 of 24 fresh boards. This is a separate question from comparing the
-models' reliable disk limits. The [protocol map](protocols/README.md) records
-the scope.
+tested three common system instructions on 24 fresh boards. Only the explicit
+prompt met the [first-reply coverage criterion](notes/findings.md#which-prompts-qualified).
+The effect of prohibiting planning on move quality remains open. The
+[protocol map](protocols/README.md) records the scope.
 
 **Rendering correction, 2026-12-18.** The user noticed that the drawn pegs
 looked rounded where they met the disks. Flat diagrams now have square

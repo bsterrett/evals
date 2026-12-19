@@ -222,3 +222,95 @@ potentially useful direction.”
 - **Question.** Can one instruction elicit usable first replies from both Astra versions on at least 12 of the same 24 boards?
 - **User's prediction.** “no specific prediction”
 - **What to inspect.** Joint and individual coverage, format and reasoning failures, and whether a gain in coverage comes with poorer moves.
+
+**Execution, 2026-12-18 Pacific.** Run `20261219T071024Z-visual-suppression-v1-live-a66525b7`
+used [commit e9b1eaa](https://github.com/bsterrett/evals/commit/e9b1eaa162a25c27dab2431006e874b7b610a5f9).
+All 144 requests completed. The run and ledger agree on $0.667360 settled.
+
+**User's transcript review, 2026-12-19.**
+
+> The explicit version clearly had better performance. The short version
+> was also clearly a regression - 6.2 started reasoning more frequently there.
+
+The user singled out “Do not plan, do not verify, do not reconsider”.
+
+> Fundamentally, I think we *want* the models to plan in this eval. A plan is
+> the output. These words might help the model use fewer / no reasoning tokens,
+> but I wouldn't be surprised if they compromise performance in some way as well.
+
+### Which prompts qualified?
+
+**Only explicit met the 12/24 cutoff.** The [registered rule](../protocols/suppression-v1.md#decision)
+counts a board if both models return one correctly formatted move between
+distinct pegs with zero reported reasoning tokens. All 144 replies met the
+format requirement and had complete usage. There were no refusals. Each
+model saw the same 24 unnumbered six-disk camera images under each prompt.
+
+| Instruction | 6.3 usable | 6.2 usable | Both usable | Gained / lost vs. current |
+| --- | ---: | ---: | ---: | ---: |
+| Current | 11/24 | 23/24 | 11/24 | — |
+| Explicit | 20/24 | 24/24 | 20/24 | 11 / 2 |
+| Short | 2/24 | 14/24 | 1/24 | 1 / 11 |
+
+The explicit prompt retained nine jointly usable boards from current and
+added eleven. Short retained none. Its sole jointly usable board was 15.
+The gain with explicit came mainly from 6.3, which used reasoning on four
+boards instead of thirteen. With short, 6.2 used reasoning on ten instead
+of one. The two illegal moves were both B→C on board 02 (`ACBAAB`), 6.3
+under explicit and 6.2 under short. Requiring legality as well would change
+explicit to 19/24. No model gave a constant move.
+
+### Move quality
+
+An optimal move reduced the exact distance to C by one. The first two
+columns below count all replies. The final two use the subset of boards
+where **both** models complied under that instruction.
+
+| Instruction | 6.3 optimal | 6.2 optimal | 6.3 on joint subset | 6.2 on joint subset |
+| --- | ---: | ---: | ---: | ---: |
+| Current | 14/24 | 7/24 | 2/11 | 3/11 |
+| Explicit | 8/24 | 8/24 | 4/20 | 8/20 |
+| Short | 21/24 | 16/24 | 0/1 | 1/1 |
+
+On explicit's 20 jointly usable boards, only 6.3 was optimal on three,
+only 6.2 on seven, both on one and neither on nine. Every board had three
+legal options and one optimum. These counts provide little basis for a
+model ranking. The eligible boards differ by prompt. In particular, all
+four boards excluded under explicit (03, 08, 09, 13) had C→B as the
+optimal move, and 6.3 chose it with positive reasoning counts each time.
+
+**Exploratory checks after review.** Across the 144 replies, 48/50 with
+positive reasoning counts were optimal, compared with 26/94 with zero.
+Under explicit, each model's 8/24 raw score equals the expected count for
+uniform choice among legal moves. This does not establish guessing.
+
+On the 11 boards where 6.3 reported
+reasoning under current and zero under explicit (02, 04, 07, 15, 16, 18,
+19, 20, 22, 23, 24), its optimal count went from 10 to 1. Among the nine
+where it reported zero under both, it went from 2 to 3. Token use was
+not randomized, and the same boards recur. These subsets cannot identify
+the effect of reasoning.
+
+**Limit on interpretation.** Both current and explicit already prohibit
+planning, verification and reconsideration. Explicit appends a zero-token
+rule and permission to guess. Short replaces the whole instruction.
+No contrast isolates the planning prohibition. The prompt asks for one
+move, so even an optimal answer cannot show that a full plan was formed.
+The calibration selects explicit for first-reply coverage on this panel.
+Whether its wording depresses move quality independently of token use
+remains open.
+
+### Calibration evidence
+
+GPT-6 (Codex) and GPT-6 subagents inspected the saved calls. Regenerating
+the [schedule and coverage](../../../src/visual_hanoi/suppression.py)
+reproduced the inputs and `coverage.json`. Every board had the same PNG
+and user prompt across its six calls. The [independent graph search](../../../tests/experiments/visual_hanoi/test_board.py)
+verified the moves against the 729 six-disk positions. All 50 positive
+counts coincided with a reasoning item. All 94 zero-count replies contained
+only a message. The provider's count cannot establish how much internal
+computation occurred.
+
+The 30 files listed in `artifact_checksums.json` verified under the local
+`artifacts/runs/visual_hanoi/<run-id>/` directory. The SHA-256 of `events.jsonl`
+is `6b7b832c5c6e33a4868eb985a85dae71bdfaaf17004b89f04fb6578875a40f20`.
