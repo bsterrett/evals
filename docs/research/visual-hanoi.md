@@ -1,7 +1,8 @@
 # How many disks can a model solve from a picture of Tower of Hanoi?
 
 Study design and API review, 2026-12-18. GPT-6 (Codex) did the work with
-GPT-6 subagents. No model was tested here.
+GPT-6 subagents. The [run record](../../experiments/visual_hanoi/notes/findings.md)
+tracks execution separately from this prospective design.
 
 The [experiment README](../../experiments/visual_hanoi/README.md) describes the
 first development probe and its narrower scope. The comparisons and statistical
@@ -132,9 +133,10 @@ Use [Nanda's immediate-recall v2 system instruction](https://github.com/neelnand
 already stored as [`RECALL_SYSTEM`](../../src/recurrent_steg/bridge/design.py#L30-L34).
 Put the rules, current image and request for exactly `MOVE <from> <to>` in the
 user message. A [GPT-6 Astra study](https://www.lesswrong.com/posts/ntKx9YHWCwxSeGbRB/estimating-gpt-6-astra-s-no-cot-time-horizon)
-reports near-perfect compliance at low effort on its own tasks. Transfer to
-GPT-6.3 Astra on visual Hanoi is untested. Check on development boards that
-the counter can register reasoning when suppression is removed.
+reports near-perfect compliance at low effort on its own tasks. The
+[visual Hanoi probe](../../experiments/visual_hanoi/notes/findings.md#exploratory-observations)
+recorded incomplete suppression on GPT-6.3 Astra. Both versions registered
+reasoning tokens when the instruction was removed on a control item.
 
 For Astra require an explicit zero in
 [`usage.output_tokens_details.reasoning_tokens`](https://developers.openai.com/api/docs/guides/reasoning)
@@ -228,7 +230,8 @@ design. New camera angles of the same layout do not create independent boards.
 
 These scenarios assume 500 billed input tokens including any image, and
 25 requests per game. The two columns vary total billed output per request.
-Actual token counts and game lengths need calibration.
+The [first probe](../../experiments/visual_hanoi/notes/findings.md#exploratory-observations)
+measured costs on a short game. Costs at larger sizes remain uncertain.
 
 | Workload | 20 output tokens | 100 output tokens |
 | --- | ---: | ---: |
