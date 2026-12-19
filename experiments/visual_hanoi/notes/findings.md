@@ -73,8 +73,8 @@ span 92 and 112 pixels. Swapping those two ranks turns one six-disk start
 into the other. Astra 6.2's camera moves are exactly the optimal moves
 for the opposite boards. Misranking is one possible explanation. The
 same replies can also arise from planning errors, and only the first
-image had a separate reading check. Can each model
-compare adjacent sizes across pegs without solving Hanoi?
+image had a separate reading check. The [width probe](#independent-disk-width-probe)
+checks the relevant comparisons directly.
 
 ### Evidence and checks
 
@@ -102,3 +102,39 @@ The user chose to investigate visual discrimination separately after the first p
 - **Question.** Can Astra 6.3 and 6.2 identify the wider of two disks across pegs without a planning task?
 - **User's prediction.** “No specific prediction”
 - **What to inspect.** First replies and token counts, both directions of each size comparison, and changes with gap, view, neighboring disks and color at fixed geometry.
+
+**Execution, 2026-12-18 Pacific.** Run `20261219T014940Z-visual-width-dev-v1-live-53f6e0aa`
+used [commit 13c193d](https://github.com/bsterrett/evals/commit/13c193d73aa63e8e239c37691cad7cab095bacd8).
+All 40 judgments completed. The ledger and run agree on $0.135616 settled.
+
+**User's transcript review, 2026-12-18.**
+
+> I didnt see any differences between 6.2 and 6.3. That is all I looked for.
+
+Asked what might make the perfect scores misleading, the user said
+“Nothing comes to mind”.
+
+**Exploratory result.** Each Astra version answered 20/20 correctly with
+zero reported reasoning tokens, including both directions of all 10 width
+reversals. Each scored 12/12 on isolated disks and 8/8 on stacks, split
+evenly between camera and diagram views. All four color-only swaps per
+model preserved the correct answer. The repeated layouts and single reply
+per image leave little basis for estimating differences between the models
+or the smallest size gap they can detect.
+
+**Comparison with gameplay.** Four PNGs were identical across the two
+probes. In each view both models selected C for `CBBCAB` (B 92 px, C 112 px)
+and B for `CBCBAB` (B 112 px, C 92 px). On the two camera images, that gives
+4/4 correct width judgments across models against [0/4 optimal first moves](#exploratory-observations)
+under suppression. The width prompt directed attention to the middle disk on
+B and the bottom disk on C. The responses weaken the explanation that the
+size distinction was imperceptible. They cannot establish whether the models
+noticed and used it when deciding a move, or isolate planning as the cause.
+
+GPT-6 (Codex) checked each raw reply, the usage field and both target widths
+from the saved pixels. The [case file](../data/width-development.toml)
+specifies the 20- and 60-pixel gaps. All 40 replies matched their target
+peg and contained only the requested letter. Each model cost $0.067808.
+The 25 files listed in `artifact_checksums.json` verified under the local
+`artifacts/runs/visual_hanoi/<run-id>/` directory. The SHA-256 of `events.jsonl`
+is `ff830472f7d773040cce7e1ab1e9aa08fee84f53ba25a6cea6cb72e72d1b7e59`.

@@ -265,7 +265,10 @@ In each evaluation, give every model the same starting boards as exact text
 states, flat diagrams and 3D camera views in separate requests. Vary colors
 independently of size and keep every disk visible. As a separate perception
 check, ask for the stacks from bottom to top and score exact reconstruction.
-Never supply this answer to the player.
+Never supply this answer to the player. The narrower
+[disk-width probe](../../experiments/visual_hanoi/notes/findings.md#independent-disk-width-probe)
+showed that both models could compare the specified disks directly on the
+development images. Whether they use those comparisons during play remains open.
 
 ## Single-move evaluation
 
