@@ -1,7 +1,9 @@
 # Visual Hanoi
 
-Exploratory development probe, prepared and checked by GPT-6 (Codex) with
-GPT-6 subagents. See the [probe design](../README.md) for scope.
+Development probes and registered comparisons, prepared and checked by
+GPT-6 (Codex) with GPT-6 subagents. See the [study design](../README.md)
+for scope and the [planning-language comparison](#planning-language-and-guessing)
+for the latest suppression evidence.
 
 ## First development probe
 
@@ -317,7 +319,9 @@ is `6b7b832c5c6e33a4868eb985a85dae71bdfaaf17004b89f04fb6578875a40f20`.
 
 ## Planning language and guessing
 
-Prospective [comparison](../protocols/factorial-v1.md), 2026-12-19. The
+The user approved one 1,440-request run of `visual-factorial-v1` on 2026-12-19 with a $12.00 total ceiling.
+
+For this [preregistered comparison](../protocols/factorial-v1.md), the
 user raised the [concern about prohibiting planning](#suppression-calibration)
 and supplied the independent Fable proposals for the
 [combined prompt bank](../README.md#review-of-the-prompt-candidates).
@@ -331,3 +335,88 @@ and supplied the independent Fable proposals for the
 - **Meaningful gain.** “a 20% jump would be meaningful to me.” The question
   used an absolute change in percentage points. The protocol interprets the
   answer as 20 points on each model's rate across assigned requests.
+
+**Execution, 2026-12-19 Pacific.** Run `20261219T210333Z-visual-factorial-v1-live-8377a32a`
+used [commit efba5e4](https://github.com/bsterrett/evals/commit/efba5e42e5c6d7732f1ae27eac4331bd117021f8).
+All 1,440 scheduled requests completed. The run log and shared ledger
+agree on $6.713480 settled. The saved prompts, images, model settings and
+order matched the reviewed offline schedule for every request.
+
+The raw transcripts and images are local to
+`artifacts/runs/visual_hanoi/<run-id>/`. All 54 files in
+`artifact_checksums.json` verified. The SHA-256 of `events.jsonl` is
+`0b0edb8e82c4300a4e4f12d5236c9ea8aeb1f3b5cfb72c68c9d92b8e25370f59`.
+
+**User's transcript review, 2026-12-19.**
+
+> I flipped through a lot of boards and didn't see any reasoning from 6.2.
+> That's good. I am still seeing a decently high incidence rate of 6.3
+> engaging in reasoning.
+>
+> It seems like Fable's prompts were the most successful at suppressing
+> thinking, both for 6.3 and 6.2.
+>
+> I haven't checked which model is producing more optimal moves than the
+> other. But I can tell there is a noticeable amount of disagreement.
+
+Asked what could make the apparent suppression advantage misleading, the
+user answered “Nothing comes to mind”.
+
+### Did the planning ban cost optimal moves?
+
+**The predicted improvement on both versions was not established.** A
+success required an optimal first move with zero reported reasoning tokens.
+The six core prompts crossed three treatments of the planning language
+with two settings of the invitation to guess. The last column tests the
+average of the four relaxed prompts against the two original bans, pairing
+the measurements by board.
+
+| Astra | Original ban | Ban writing only | Omit three bans | Relaxed, combined | Gain | One-sided p |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6.3 | 28/96 | 38/96 | 31/96 | 69/192 | +6.77 points | 0.151 |
+| 6.2 | 29/96 | 31/96 | 29/96 | 60/192 | +1.04 points | 0.484 |
+
+Both gains were positive. The 6.3 gain exceeded the 6.2 gain by 5.73
+points, in the direction the user suggested. Neither version met the
+20-point target or the 0.05 evidence threshold. The joint p-value was
+0.484. The difference between versions is descriptive. Smaller effects
+remain possible.
+
+On 6.3, the number of zero-count replies went from 76/96 to 178/192,
+while optimal moves regardless of token use went from 46/96 to 80/192.
+The higher combined score therefore coexisted with a **lower** raw
+optimal rate. On boards with zero counts under both compared prompts,
+the direction depended on the [guessing sentence](factorial-v1.md#matched-zero-count-replies).
+On 6.2 every core reply had zero tokens. Its small change was entirely
+in move choice.
+
+### What the disagreements reveal
+
+The [prompt breakdown](factorial-v1.md) shows 34/288 positive counts for
+6.3 and 0/288 for 6.2 on the core prompts. All 101 positive counts on 6.2
+occurred among the nine exploratory prompts. On 253 core comparisons
+where both models gave usable zero-count moves, they disagreed 141 times.
+Only 6.3 was optimal in 52 of these, only 6.2 in 37, and neither in 52.
+
+**Exploratory.** `fable_05` explicitly invited planning and checking
+without writing. It alone produced legal moves with zero reported
+reasoning for both models on all 48 boards. Astra 6.3 made 22 optimal
+moves and 6.2 made 17. Under `fable_06`, which explained the study
+and scoring, each model reported reasoning on 46/48 boards. Their
+raw optimal counts were 46 and 48. Prompt content varied in several
+ways, so neither prompt isolates a mechanism.
+
+On `fable_05`, 6.3 moved the smallest disk on 44/48 boards and 6.2 on
+43/48. On the 19 boards where a different disk had to move first, each
+was optimal only 3 times. Of their 33 disagreements, 24 concerned where
+to put the smallest disk. See the [board-level evidence and example](factorial-v1.md#which-disk-moved).
+This pattern raises the question of how much of the observed performance
+reflects a preference for an always-legal move. It does not reveal how
+either model computes its answer.
+
+The complete coverage of `fable_05` makes it a candidate for suppression,
+with uncertain transfer to fresh boards or whole games. Selecting it
+after inspecting 15 prompts can exaggerate its future performance. The
+48 layouts recur across all prompts. These comparisons cannot establish
+a reliable disk limit, a version advantage in games, or the absence of
+internal computation.

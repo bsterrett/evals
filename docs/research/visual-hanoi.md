@@ -142,8 +142,11 @@ only 2 of 18 matched requests had zero reported reasoning on both models.
 Neither was a plain image. In the subsequent
 [suppression calibration](../../experiments/visual_hanoi/notes/findings.md#which-prompts-qualified)
 the explicit variant alone cleared the joint coverage threshold on fresh
-unnumbered camera boards. Its [effect on planning](../../experiments/visual_hanoi/notes/findings.md#move-quality)
-remains unresolved.
+unnumbered camera boards. The [planning-language comparison](../../experiments/visual_hanoi/notes/findings.md#did-the-planning-ban-cost-optimal-moves)
+found gains below the target on both Astras. An exploratory prompt gave
+[full joint coverage](../../experiments/visual_hanoi/notes/findings.md#what-the-disagreements-reveal)
+on that panel, with frequent moves of the smallest disk even when another
+disk was optimal. Transfer to complete games remains open.
 
 For Astra require an explicit zero in
 [`usage.output_tokens_details.reasoning_tokens`](https://developers.openai.com/api/docs/guides/reasoning)

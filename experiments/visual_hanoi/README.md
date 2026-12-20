@@ -13,9 +13,11 @@ The [rank comparison](notes/findings.md#numbered-disk-control) yielded only
 two matched zero-count cases. The [calibration](protocols/suppression-v1.md)
 tested three common system instructions on 24 fresh boards. Only the explicit
 prompt met the [first-reply coverage criterion](notes/findings.md#which-prompts-qualified).
-The [next comparison](protocols/factorial-v1.md) tests whether changing the
-planning language improves the chance of an optimal move with zero reported
-reasoning tokens. See the [protocol map](protocols/README.md) for scope.
+In the [48-board comparison](notes/findings.md#did-the-planning-ban-cost-optimal-moves),
+relaxing the planning language fell short of the predicted improvement.
+One exploratory prompt, `fable_05`, gave full joint coverage. The
+[prompt breakdown](notes/factorial-v1.md) separates suppression from
+accuracy. See the [protocol map](protocols/README.md) for scope.
 
 **Rendering correction, 2026-12-18.** The user noticed that the drawn pegs
 looked rounded where they met the disks. Flat diagrams now have square
