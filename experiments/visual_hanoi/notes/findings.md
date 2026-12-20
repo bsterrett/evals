@@ -2,7 +2,7 @@
 
 Development probes and registered comparisons, prepared and checked by
 GPT-6 (Codex) with GPT-6 subagents. See the [study design](../README.md)
-for scope and the [repeated width and rank controls](#repeated-width-and-rank-controls)
+for scope and the [color and disk-count probe](#color-and-disk-count)
 for the latest first-move evidence.
 
 ## First development probe
@@ -569,6 +569,8 @@ positive response contained a reasoning item followed by a message.
 
 ## Color and disk count
 
+The user approved one 224-request run of `visual-color-count-dev-v1` on 2026-12-20 with a $3.00 total ceiling.
+
 The user chose four repetitions of all 56 model and image combinations
 for this expanded [development probe](../README.md#color-and-disk-count),
 2026-12-20. The two comparisons are exploratory.
@@ -576,3 +578,96 @@ for this expanded [development probe](../README.md#color-and-disk-count),
 - **Question.** Does changing disk colors or showing grayscale disks change disk-1 choice? Does the model move disk 1 more often as the board grows when another disk should move?
 - **User's predictions.** “I expect color to be unimportant because none of the other visual variations were significant. But it remains untested and I want to be thorough.” “I expect smallest disk to be guessed more frequently with more disks to sort.” The earlier visual comparisons were descriptive, with no significance test.
 - **What to inspect.** Compare the three palettes on the same positions and the four disk counts within each series, separating cases where disk 1 should move or stay. Track zero-count eligibility, legal choices and optimality. The user wrote “I think a 20 percentage point difference in first disk selection would be meaningful.”
+
+**Execution, 2026-12-20 Pacific.** Run `20261220T182522Z-visual-color-count-dev-v1-live-2b9611b5`
+used [commit d790b47](https://github.com/bsterrett/evals/commit/d790b4759196320edb7c797828e8be8b250d451d).
+All 224 requests completed and matched the offline schedule, with $1.001552
+settled in both the event log and shared ledger. The 34 checksums verified
+under the local `artifacts/runs/visual_hanoi/<run-id>/` directory.
+The SHA-256 of `events.jsonl` is
+`b57c80121e273d7a6ff1820dea56590122dc5a56bf8880fb61efae842cee9379`.
+
+**User's transcript review, 2026-12-20.** After asking for the counts,
+the user checked whether the same A→C move was optimal on both boards
+of pair A.
+
+> I do notice that on Board 1, Grayscale produces a non-smallest-disk move
+> from 6.2 without reasoning tokens. There is also a non-smallest-disk move
+> from 6.3, but it does have reasoning tokens.
+
+> It seems like grayscale is having a more important effect than I predicted,
+> at least based on these results. But the result looks really small. I want
+> to try this again and try to get a more definitive result.
+
+Asked about possible artifacts in the grayscale comparison, the user
+answered “Nothing comes to mind”.
+
+### Smallest disk and optimal move counts
+
+Exploratory counts requested during transcript review on 2026-12-20.
+The first three numeric columns count moves of disk 1 among legal
+replies with zero reported reasoning, split by whether disk 1 should
+stay or move, then combined. Optimal with zero uses all assignments.
+The last two columns count legal disk-1 moves and optimal moves regardless
+of reasoning, each out of all assignments. These outcomes overlap.
+The first three conditions use the color boards. The four sizes use
+separate boards with the original palette.
+
+| Condition | Astra | Should stay | Should move | Disk 1 with zero | Optimal with zero | Disk 1 overall | Optimal overall |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 6.3 | 7/7 | 7/7 | 14/14 | 1/16 | 14/16 | 1/16 |
+| Original | 6.2 | 8/8 | 7/8 | 15/16 | 3/16 | 15/16 | 3/16 |
+| New colors | 6.3 | 5/6 | 8/8 | 13/14 | 5/16 | 13/16 | 7/16 |
+| New colors | 6.2 | 8/8 | 7/8 | 15/16 | 6/16 | 15/16 | 6/16 |
+| Grayscale | 6.3 | 8/8 | 6/8 | 14/16 | 5/16 | 14/16 | 5/16 |
+| Grayscale | 6.2 | 7/8 | 6/8 | 13/16 | 7/16 | 13/16 | 7/16 |
+| 4 disks | 6.3 | 3/8 | 8/8 | 11/16 | 13/16 | 11/16 | 13/16 |
+| 4 disks | 6.2 | 2/8 | 8/8 | 10/16 | 13/16 | 10/16 | 13/16 |
+| 5 disks | 6.3 | 7/8 | 7/8 | 14/16 | 5/16 | 14/16 | 5/16 |
+| 5 disks | 6.2 | 5/8 | 7/8 | 12/16 | 4/16 | 12/16 | 4/16 |
+| 6 disks | 6.3 | 6/8 | 6/7 | 12/15 | 4/16 | 13/16 | 4/16 |
+| 6 disks | 6.2 | 8/8 | 6/8 | 14/16 | 4/16 | 14/16 | 4/16 |
+| 7 disks | 6.3 | 7/8 | 6/8 | 13/16 | 3/16 | 13/16 | 3/16 |
+| 7 disks | 6.2 | 8/8 | 5/8 | 13/16 | 2/16 | 13/16 | 2/16 |
+
+Of 224 replies, 219 were legal with zero reported reasoning. The two
+illegal moves were 6.3 on original colors, B1 round 2 and B2 round 3.
+The three positive counts were 6.3 on new colors B2 round 1 (49) and
+A1 round 2 (46), both optimal, and on Y1 with six disks in round 2
+(29), a legal detour moving disk 1. No refusal or format failure occurred.
+The [scorer](../../../src/visual_hanoi/color_count.py) reproduced all
+28 groups in `disk-choices.json`. Checking the raw replies against the
+[independent graph search](../../../tests/experiments/visual_hanoi/test_board.py)
+gave the same counts.
+
+### What changed with palette and disk count?
+
+**Exploratory.** Across both versions, grayscale had 12 optimal first
+moves with zero reported reasoning out of 32 assignments. That was
+eight more than the original colors (25 points) and one more than the
+new colors (3.125 points). Seven of the eight gains over the original
+colors came from the two boards where disk 1 should move. On A1, 6.2
+chose the optimal A→C under grayscale in round 3. The same move on 6.3
+was under the new colors in round 2 with 46 reasoning tokens. A2 instead
+required B→A. The original baseline, the exact palette, the small set
+of layouts and repeat variation all matter to the apparent grayscale gain.
+
+| Optimal with zero, pooled out of eight per cell | A1 | A2 | B1 | B2 |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 0 | 2 | 2 | 0 |
+| New colors | 0 | 4 | 6 | 1 |
+| Grayscale | 1 | 6 | 5 | 0 |
+
+When disk 1 should stay put, its selection rose from 3/8 at four disks to
+7/8 at seven for 6.3 (+50 points) and from 2/8 to 8/8 for 6.2 (+75 points).
+Both observed increases passed the 20-point benchmark, with only two
+layouts per size requiring disk 2. The 6.3 rate dipped at six disks.
+The [count layouts](../data/color-count.toml) change buried positions
+and remaining distance along with size. They cannot establish a general
+effect of disk count or identify guessing.
+
+Both models scored 13/16 at four disks. Five of the six misses across
+models were on `CBCA`, where the optimal move was B→A. Astra 6.3 got
+1/4 correct there and 6.2 got 2/4. Five of the eight four-disk inputs
+(model × board) produced the correct answer in all four rounds. The
+four replies for an input measure repeatability on one picture.

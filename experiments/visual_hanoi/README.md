@@ -9,6 +9,10 @@ instructions with GPT-6 subagents.
 
 ## Color and disk count
 
+The [reviewed results](notes/findings.md#what-changed-with-palette-and-disk-count)
+show how the grayscale comparison depends on the color reference and
+how often each model chose disk 1 when it should stay put.
+
 This [development probe](notes/findings.md#color-and-disk-count) uses
 two separate comparisons in the same four shuffled rounds. The models
 are Astra 6.3 and 6.2, with low effort, `fable_05`, the original
@@ -59,7 +63,7 @@ choices do not establish independent coverage of more boards, and choosing
 disk 1 does not establish a guess.
 
 At $0.004448 per previous `fable_05` camera request, 224 requests would cost
-about $1.00. The proposed ceiling is **$3 total**. The [runner](../../src/visual_hanoi/probe.py)
+about $1.00. The approved ceiling was **$3 total**. The [runner](../../src/visual_hanoi/probe.py)
 stops for operational errors, unverified usage or insufficient budget and
 writes `disk-choices.json` only for a completed schedule. Review raw replies
 before opening that summary.

@@ -284,6 +284,11 @@ positions requiring disk 1. Both versions still favored moving disk 1
 when disk 2 was optimal. On these pairs [the correct disk also predicts
 the destination](../../experiments/visual_hanoi/notes/findings.md#does-variation-suggest-guessing).
 Whether easier visual ordering helps on other positions remains open.
+The [color and disk-count probe](../../experiments/visual_hanoi/notes/findings.md#what-changed-with-palette-and-disk-count)
+found similar optimal counts for grayscale and the replacement colors,
+both higher than the original palette on four layouts. The same probe
+found more frequent incorrect disk-1 choices at seven disks than four.
+Its different panel of boards at each size limits generalization.
 
 ## Single-move evaluation
 
