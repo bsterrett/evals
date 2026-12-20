@@ -134,12 +134,14 @@ def request_for(trial: Trial, state: str, config: dict) -> GenerationRequest:
                    "Stacks, bottom to top: " + json.dumps(stacks(state)) + ". ")
     else:
         from .render import render_png
-        ranks = trial.view in ("plain", "numbered")
+        wide = trial.view in ("wide", "wide-numbered")
+        ranks = wide or trial.view in ("plain", "numbered")
         image = render_png(state, "camera" if ranks else trial.view, trial.palette,
-                           numbered=trial.view == "numbered")
+                           numbered=trial.view in ("numbered", "wide-numbered"),
+                           diameter_step=config["wide_step_px"] if wide else 20)
         prompt += "The image shows the current board. Wider disks are larger. Ignore color. "
         if ranks:
-            # Keep the prompt identical across the two image conditions.
+            # Keep the wording identical across widths and label conditions.
             prompt += "Disk ranks start at 1 for the smallest and increase with size. "
     system = None if trial.task == "permitted" else RECALL_SYSTEM
     if trial.arm is not None:

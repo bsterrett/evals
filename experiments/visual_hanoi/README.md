@@ -70,6 +70,56 @@ Other proposed comparisons have different interpretations.
   telling the model the task before showing the image helps. The adapter
   establishes request order only.
 
+## Repeated width and rank controls
+
+This exploratory probe revisits the [numbered-disk control](#numbered-disk-control)
+using the [user's proposed repetitions](notes/findings.md#repeated-width-and-rank-controls).
+The [previous comparison](notes/findings.md#what-the-disagreements-reveal)
+found frequent moves of the smallest disk. The two [development pairs](data/rank-development.toml)
+`new-a` and `new-b` hold stack heights, exposed disks and legal moves
+fixed. Swapping ranks 3 and 4 in one pair and 4 and 5 in the other
+changes whether a shortest solution starts with disk 1.
+
+Both Astra versions use low effort and the same [`fable_05` instruction](notes/prompt-candidates.toml).
+Cross the existing 20-pixel diameter step with a 24-pixel step, each
+without and with printed ranks. Both start at 52 pixels, so the largest
+disk grows from 152 to 172 pixels. This also changes relative salience.
+Keep the camera, colors, user wording and label styling fixed. The fifth
+form gives the exact stacks in text. This removes width judgments but
+changes the representation too. No request names the relevant disks.
+
+The [schedule](data/rank-repeat.toml) covers 4 boards × 5 forms × 2 models
+once in each of four shuffled rounds. Issue all 160 fresh requests with
+no retries or replacements. For a given board and form the two models go
+consecutively and alternate who goes first between rounds. Four draws of
+the same input make response variation visible. More boards would measure
+transfer better. No confirmation layouts are used.
+
+The [repeat summary](../../src/visual_hanoi/rank_repeat.py) uses the
+[same scoring](../../src/visual_hanoi/factorial_analysis.py) as the prompt
+comparison. For each model and form, count optimal moves with zero reported
+reasoning over all 16 assignments. Show both cases where disk 1 should
+move and both where it should stay. Also check whether both positions
+in each pair are optimal with zero within each round. Keep positive counts,
+refusals, format errors and illegal moves visible. A general shift away
+from disk 1 could help one half while harming the other.
+
+For each fixed input, show the moves and count disagreements among all
+pairs of usable replies. A usable reply has zero reported reasoning and
+one move between distinct pegs. Legality is scored separately. Four
+usable replies give six comparisons, three give three, and fewer than
+two give no estimate. These comparisons share replies. The four boards
+recur throughout, so all comparisons are descriptive. A majority vote
+would obscure variation and change the single-response question.
+
+At the [previous camera](notes/findings.md#planning-language-and-guessing)
+and [text](notes/findings.md#numbered-disk-control) averages of $0.004448
+for `fable_05` images and about $0.002433 for earlier text requests,
+128 images and 32 text requests would cost about $0.65. Actual usage
+may differ. The proposed limit is **$3 total**. The [runner](../../src/visual_hanoi/probe.py)
+stops on unverified usage, operational failures or insufficient budget.
+It writes `repeats.json` only for a complete schedule.
+
 ## Numbered-disk control
 
 The [width probe](notes/findings.md#independent-disk-width-probe) asked which
@@ -252,6 +302,8 @@ uv run --no-sync python -m visual_hanoi.probe --width
 uv run --no-sync python -m visual_hanoi.probe --width --dry-run
 uv run --no-sync python -m visual_hanoi.probe --ranks
 uv run --no-sync python -m visual_hanoi.probe --ranks --dry-run
+uv run --no-sync python -m visual_hanoi.probe --rank-repeat
+uv run --no-sync python -m visual_hanoi.probe --rank-repeat --dry-run
 uv run --no-sync python -m visual_hanoi.probe --suppression
 uv run --no-sync python -m visual_hanoi.probe --suppression --dry-run
 uv run --no-sync python -m visual_hanoi.probe --factorial
@@ -264,7 +316,8 @@ Runs go under `artifacts/runs/visual_hanoi/<run-id>/` and stay local. Read
 `manifest.json` pins the cases, settings, dependencies and source identity.
 `status.json` and `artifact_checksums.json` record completion and file hashes.
 
-Select the planning-language comparison with `--factorial`, the earlier
+Select the repeated controls with `--rank-repeat`, the planning-language
+comparison with `--factorial`, the earlier
 calibration with `--suppression`, the numbered-disk control with
 `--ranks`, the width probe with `--width` or the original gameplay probe
 with `--hanoi`. Only offline mode defaults
@@ -272,6 +325,7 @@ to gameplay. Live use requires separate
 approval, the reviewed commit pushed first, the
 shared ledger, a configured `OPENAI_API_KEY` in the process environment, and
 all three explicit flags `--live --confirm-live-spend --max-spend-usd 3.00`
-for the earlier studies. Only `--factorial` requires `12.00` as its limit.
+for the repeated controls and earlier probes. Only `--factorial` requires
+`12.00` as its limit.
 After a paid run, review the raw transcripts with the user before analysis
 or designing a further run.

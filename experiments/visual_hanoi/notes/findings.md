@@ -420,3 +420,16 @@ after inspecting 15 prompts can exaggerate its future performance. The
 48 layouts recur across all prompts. These comparisons cannot establish
 a reliable disk limit, a version advantage in games, or the absence of
 internal computation.
+
+## Repeated width and rank controls
+
+Planned [development probe](../README.md#repeated-width-and-rank-controls),
+2026-12-19. The user requested “Increase the size differences between
+neighboring disks” and another trial with numbers. On repeated requests,
+the user wrote “Would repeating some requests to get variation be helpful?
+If so, do 160 requests.” This expands this probe to four rounds of the
+same 40 inputs on four previously used development boards.
+
+- **Question.** Do wider diameter gaps or printed ranks help each Astra choose when to leave disk 1 in place, relative to its variation on identical inputs?
+- **User's conjecture.** “I am wondering if it might reduce the amount of work required for the model to determine the order of the discs based on their size, and increase the amount of leftover cognitive capacity to do the sorting in a single forward pass”
+- **What to inspect.** Compare optimal first moves with zero reported reasoning, the frequency of moving disk 1 when it should move or stay put, and disagreement across repeated replies. Check both members of each pair and exact text controls. Report suppression failures separately. Token counts cannot establish the number of forward passes.

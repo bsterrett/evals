@@ -1,0 +1,8 @@
+id = "visual-rank-repeat-dev-v1"
+split = "development"
+pair_ids = ["new-a", "new-b"]
+views = ["plain", "wide", "numbered", "wide-numbered", "text"]
+wide_step_px = 24
+prompt_id = "fable_05"
+rounds = 4
+order_seed = 20261223

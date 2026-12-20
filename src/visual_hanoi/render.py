@@ -20,15 +20,20 @@ def _shade(color, light):
     return tuple(min(255, round(c * light)) for c in color)
 
 
-def render_png(state: str, view: str, palette: int, *, numbered: bool = False) -> bytes:
+def render_png(state: str, view: str, palette: int, *, numbered: bool = False,
+               diameter_step: int = 20) -> bytes:
     """Each character gives one disk's peg. Optional size ranks start at 1 for the smallest."""
     board = stacks(state)
     if len(state) < 2:
         raise ValueError("Expected at least two disks")
+    if diameter_step not in (20, 24) or 52 + diameter_step * (len(state) - 1) > 172:
+        raise ValueError("Unsupported disk spacing for this board")
     colors = list(_COLORS)
     Random(palette).shuffle(colors)
+    # Hold the smallest diameter at 52 px when changing the gap between ranks.
+    radii = [26 + i * (diameter_step // 2) for i in range(len(state))]
     return _render(view, {
-        peg: [(16 + 10 * disk, colors[disk - 1], str(disk) if numbered else None) for disk in disks]
+        peg: [(radii[disk - 1], colors[disk - 1], str(disk) if numbered else None) for disk in disks]
         for peg, disks in board.items()
     })
 
