@@ -9,17 +9,21 @@ instructions with GPT-6 subagents.
 
 ## Grayscale, brightness order and first-move reliability
 
-The [prospective study](protocols/ordered-gray-v1.md) separates removing
-hue from adding a visual cue to rank. Each Astra receives 16 fresh requests
+The [registered study](protocols/ordered-gray-v1.md) separated removing
+hue from adding a visual cue to rank. Each Astra received 16 fresh requests
 for each of 20 [boards](data/ordered-gray-v1.toml) in eight palettes.
 The [user's predictions](notes/findings.md#grayscale-and-brightness-order)
 concern the grayscale advantage, direction of the brightness cue and
 near-perfect first moves. The 95% screen keeps the three new high-contrast
 palettes separate from the original five.
 
+Both versions met that screen only at three disks. See the
+[registered decisions](notes/findings.md#registered-decisions) and
+[results by size, palette and board](notes/ordered-gray-v1.md).
+
 Reserve these 20 layouts and their A/B mirrors for this study. Two
 six-disk layouts use all three pegs, leaving 100 unused mirror classes
-in the earlier fully occupied six-disk pool. The prospective protocol
+in the earlier fully occupied six-disk pool. The registered protocol
 specifies treatment of previously visited positions and the scope of
 inference.
 

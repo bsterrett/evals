@@ -2,7 +2,7 @@
 
 Development probes and registered comparisons, prepared and checked by
 GPT-6 (Codex) with GPT-6 subagents. See the [study design](../README.md)
-for scope and the [color and disk-count probe](#color-and-disk-count)
+for scope and the [grayscale and brightness comparison](#grayscale-and-brightness-order)
 for the latest first-move evidence.
 
 ## First development probe
@@ -674,7 +674,9 @@ four replies for an input measure repeatability on one picture.
 
 ## Grayscale and brightness order
 
-Prospective [first-move comparison](../protocols/ordered-gray-v1.md),
+The user approved one 5,120-request run of `visual-ordered-gray-v1` on 2026-12-20 with a $32.00 total ceiling.
+
+Preregistered [first-move comparison](../protocols/ordered-gray-v1.md),
 2026-12-20. The [previous palette result](#what-changed-with-palette-and-disk-count)
 motivated the question. Regenerating all four saved grayscale images
 reproduced their bytes. The base grays from smallest to largest were
@@ -696,3 +698,67 @@ an additional cue to rank.
 - The user asked whether a disk count “fully reduces variability” and
   specified “At least 95% correct with zero reported reasoning”. The
   protocol separates repeated identical answers from optimality.
+
+**Execution, 2026-12-20 Pacific.** Run `20261220T195949Z-visual-ordered-gray-v1-live-4ef2c080`
+used [commit 14f7c0e](https://github.com/bsterrett/evals/commit/14f7c0e33a9984b9d79b21904ed6ca3ffb0a730b).
+The 5,120 requests matched the rehearsal, with 16 fresh calls per model
+for each of 160 images. All completed. Both the event log and the shared
+ledger show $22.808120 settled. The unscored viewer reproduced all 5,120
+sets of message parts, usage records and inputs. All 166 checksums verified
+under the local `artifacts/runs/visual_hanoi/<run-id>/` directory.
+The SHA-256 of `events.jsonl` is
+`21e2fc11fc124da72a49fc478dce050bc572380ca2d35779efa7c9e82fdf61b9`.
+
+**User's transcript review, 2026-12-20.** The user checked the optimal
+moves on 3A and 3C and the shortest solution length on 3D.
+
+> 6.2 seems to use suboptimal moves more frequently than 6.3
+> A lot of variability is reduced in the 3 disk cases.
+> I wonder if there is a correlation between number of moves for an optimal
+> solution and optimal first move choice on the 3 disk cases.
+> Seems like the "Wider range - shuffled" version of the images had the most
+> variability in move choices.
+> Even 3 disk setups don't cause 6.2 or 6.3 astra to be completely successful.
+> Suppression of reasoning token use looks very successful.
+>
+> Now looking at 4 disk cases.
+> Lots of variability in move choice within a case for the 4 disk cases,
+> relative to 3 disk.
+>
+> I'm now flipping through quickly.
+> I don't see any use of reasoning tokens but I might have missed some.
+> Wait, I do see some on 7 disk cases.
+
+Asked what could make these impressions misleading, the user replied
+“Nothing comes to mind”.
+
+### Registered decisions
+
+**The 20-point grayscale benefit was ruled out on this panel under
+the independent-call assumption.** The zero-count optimal rate fell
+by 2.19 percentage points for 6.3 and 5.47 points for 6.2 when comparing
+the two grays with their own color assignments. The test concerns a
+large gain. It does not establish that color never matters.
+
+**The joint brightness-order prediction failed.** Neither version showed
+the required improvement in both directions against shuffled gray.
+On 6.3, lighter large disks scored 13.13 points higher than darker large
+disks. On 6.2 the two directions met the similarity criterion, but neither
+beat the control by enough to pass the superiority tests. See
+[counts, tests and assumptions](ordered-gray-v1.md#palette-tests).
+
+### Where did first moves become reliable?
+
+Only three disks met the observed 95% threshold on the five standard
+palettes. Astra 6.3 was completely consistent and correct there (320/320).
+Astra 6.2 scored 313/320. Adding the three high-contrast palettes gave
+508/512 and 483/512 respectively. Neither model was then perfect, and
+only 6.3 reached 95%. These are first moves on four layouts per size.
+The limit for solving entire games remains unknown.
+
+The descriptive advantage for 6.3 at three through five disks reversed
+at six and seven. Only 22 of 5,120 replies had positive counts, all on
+6.3 and all optimal. The [detailed measurements](ordered-gray-v1.md)
+cover the performance reversal, smallest-disk choices, variability,
+within-run changes, the user's solution-length question and the
+[320 sets of 16 replies](ordered-gray-v1-moves.csv).

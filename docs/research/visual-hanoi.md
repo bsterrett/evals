@@ -146,7 +146,9 @@ unnumbered camera boards. The [planning-language comparison](../../experiments/v
 found gains below the target on both Astras. An exploratory prompt gave
 [full joint coverage](../../experiments/visual_hanoi/notes/findings.md#what-the-disagreements-reveal)
 on that panel, with frequent moves of the smallest disk even when another
-disk was optimal. Transfer to complete games remains open.
+disk was optimal. In the [5,120-request comparison](../../experiments/visual_hanoi/notes/ordered-gray-v1.md#disk-choice-and-suppression),
+`fable_05` elicited zero counts on all but 22 requests. Transfer to
+complete games remains open.
 
 For Astra require an explicit zero in
 [`usage.output_tokens_details.reasoning_tokens`](https://developers.openai.com/api/docs/guides/reasoning)
@@ -289,6 +291,15 @@ found similar optimal counts for grayscale and the replacement colors,
 both higher than the original palette on four layouts. The same probe
 found more frequent incorrect disk-1 choices at seven disks than four.
 Its different panel of boards at each size limits generalization.
+
+The subsequent [matched palette tests](../../experiments/visual_hanoi/notes/ordered-gray-v1.md#palette-tests)
+ruled out a 20-point grayscale advantage on the 20-board panel under
+the independence assumption. The prediction that both brightness orders
+would improve first moves by similar amounts failed. Both versions
+reached [95% optimal moves with zero reported reasoning](../../experiments/visual_hanoi/notes/ordered-gray-v1.md#reliability-by-disk-count)
+only at three disks on the five standard palettes. At six and seven
+disks the models frequently chose the smallest disk even when disk 2
+was optimal.
 
 ## Single-move evaluation
 

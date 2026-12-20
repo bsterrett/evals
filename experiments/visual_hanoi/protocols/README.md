@@ -1,6 +1,7 @@
 # Visual Hanoi protocols
 
-[Grayscale and brightness order v1](ordered-gray-v1.md) covers 20
+[Grayscale and brightness order v1](ordered-gray-v1.md) is the frozen
+protocol for the [completed comparison](../notes/findings.md#grayscale-and-brightness-order) of 20
 [previously unused layouts](../data/ordered-gray-v1.toml), eight
 palettes, and the [fixed settings](../configs/ordered-gray-v1.toml)
 for 16 rounds. The [earlier color probe](../notes/findings.md#color-and-disk-count)
