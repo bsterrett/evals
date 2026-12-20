@@ -74,6 +74,10 @@ Other proposed comparisons have different interpretations.
 
 This exploratory probe revisits the [numbered-disk control](#numbered-disk-control)
 using the [user's proposed repetitions](notes/findings.md#repeated-width-and-rank-controls).
+The [observed moves](notes/findings.md#first-moves-and-repeatability)
+varied across identical requests in every form. See the
+[limits on interpreting guesses](notes/findings.md#does-variation-suggest-guessing)
+before relying on the aggregate scores.
 The [previous comparison](notes/findings.md#what-the-disagreements-reveal)
 found frequent moves of the smallest disk. The two [development pairs](data/rank-development.toml)
 `new-a` and `new-b` hold stack heights, exposed disks and legal moves
@@ -116,7 +120,7 @@ At the [previous camera](notes/findings.md#planning-language-and-guessing)
 and [text](notes/findings.md#numbered-disk-control) averages of $0.004448
 for `fable_05` images and about $0.002433 for earlier text requests,
 128 images and 32 text requests would cost about $0.65. Actual usage
-may differ. The proposed limit is **$3 total**. The [runner](../../src/visual_hanoi/probe.py)
+may differ. The approved limit was **$3 total**. The [runner](../../src/visual_hanoi/probe.py)
 stops on unverified usage, operational failures or insufficient budget.
 It writes `repeats.json` only for a complete schedule.
 

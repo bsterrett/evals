@@ -2,8 +2,8 @@
 
 Development probes and registered comparisons, prepared and checked by
 GPT-6 (Codex) with GPT-6 subagents. See the [study design](../README.md)
-for scope and the [planning-language comparison](#planning-language-and-guessing)
-for the latest suppression evidence.
+for scope and the [repeated width and rank controls](#repeated-width-and-rank-controls)
+for the latest first-move evidence.
 
 ## First development probe
 
@@ -423,7 +423,9 @@ internal computation.
 
 ## Repeated width and rank controls
 
-Planned [development probe](../README.md#repeated-width-and-rank-controls),
+The user approved one 160-request run of `visual-rank-repeat-dev-v1` on 2026-12-19 with a $3.00 total ceiling.
+
+Exploratory [development probe](../README.md#repeated-width-and-rank-controls),
 2026-12-19. The user requested “Increase the size differences between
 neighboring disks” and another trial with numbers. On repeated requests,
 the user wrote “Would repeating some requests to get variation be helpful?
@@ -433,3 +435,134 @@ same 40 inputs on four previously used development boards.
 - **Question.** Do wider diameter gaps or printed ranks help each Astra choose when to leave disk 1 in place, relative to its variation on identical inputs?
 - **User's conjecture.** “I am wondering if it might reduce the amount of work required for the model to determine the order of the discs based on their size, and increase the amount of leftover cognitive capacity to do the sorting in a single forward pass”
 - **What to inspect.** Compare optimal first moves with zero reported reasoning, the frequency of moving disk 1 when it should move or stay put, and disagreement across repeated replies. Check both members of each pair and exact text controls. Report suppression failures separately. Token counts cannot establish the number of forward passes.
+
+**Execution, 2026-12-19 Pacific.** Run `20261220T060948Z-visual-rank-repeat-dev-v1-live-31d46071`
+used [commit e804700](https://github.com/bsterrett/evals/commit/e804700751d9898ebcddbc3da258d07bdfc37d49).
+The 160 requests completed, with $0.638488 settled in both the log and
+the shared ledger. All 40 model, board and representation combinations
+had four identical inputs, each submitted in a fresh request. The 22
+checksums verified in the local `artifacts/runs/visual_hanoi/<run-id>/`
+directory. The SHA-256 of `events.jsonl` is
+`33829d43a9d028042f69d44ad350a3eee6e0567fca733de8df36b7a92a886c8c`.
+
+**User's transcript review, 2026-12-20.**
+
+> Both 6.2 and 6.3 have variability within a case. That's interesting to note.
+> It makes me think that the current behavio might largely be guessing.
+>
+> None of the visual representations seemed to eliminate the variability.
+> I can't tell if any have noticeably more correct moves.
+
+Asked what could make these boards or repeats misleading about guessing,
+the user replied “nothing comes to mind”.
+
+### First moves and repeatability
+
+**Exploratory.** All 160 moves were legal, with no refusals or invalid
+formats. The only positive count was 37 for Astra 6.3 on A2, original
+widths without ranks, round 4. Its optimal move missed the zero-token
+criterion. Each model had 20 inputs repeated four times. Among usable
+replies, 6.3 varied its move on 15 inputs and 6.2 on 19. Including the
+positive reply changes 6.3 to 16. All five forms showed variation.
+
+Each score counts optimal first moves with zero reported reasoning out
+of 16 assigned. Differences count unequal moves out of all usable pairs
+of replies to the same input. The six comparisons from four replies
+share data. Three usable replies on A2 give only three comparisons.
+
+| Form | 6.3 score | 6.2 score | 6.3 differences | 6.2 differences |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 1/16 | 5/16 | 10/21 | 14/24 |
+| Wider gaps | 7/16 | 5/16 | 9/24 | 13/24 |
+| Original with ranks | 0/16 | 7/16 | 10/24 | 15/24 |
+| Wider gaps with ranks | 4/16 | 6/16 | 12/24 | 10/24 |
+| Exact stacks in text | 4/16 | 5/16 | 12/24 | 17/24 |
+| Total | 16/80 | 28/80 | 53/117 | 69/120 |
+
+Pooling the two label settings, widening the diameter step from 20 to
+24 pixels changed 6.3's score from 1/32 to 11/32 and 6.2's from 12/32
+to 11/32. Eight of the ten extra 6.3 successes came from A2 and B1,
+where disk 1 was optimal. Pooling widths, adding ranks changed the scores
+from 8/32 to 4/32 and 10/32 to 13/32 respectively. With exact text, 6.3
+scored 0/8 and 6.2 scored 2/8 when disk 1 had to stay put.
+
+| Where the optimal move starts | 6.3 moved disk 1 | 6.2 moved disk 1 | 6.3 score | 6.2 score |
+| --- | ---: | ---: | ---: | ---: |
+| Disk 1 (A2 and B1) | 38/40 | 35/40 | 14/40 | 24/40 |
+| Disk 2 (A1 and B2) | 38/40 | 36/40 | 2/40 | 4/40 |
+
+Disk choices include every legal reply. Each model solved both first
+moves of a matched pair with zero counts just once in 40 opportunities
+(two pairs × five forms × four rounds). For 6.3 it was pair A, wider
+gaps, round 2. For 6.2 it was pair B, wider gaps with ranks, round 3.
+
+### Does variation suggest guessing?
+
+**Exploratory interpretation after review.** In 41 of 53 disagreements on
+6.3 and 46 of 69 on 6.2, both replies moved disk 1 to different destinations.
+Across all replies, each board offered three legal moves, two moving disk 1.
+Uniform legal choice would average 53⅓ disk-1 moves in 80 attempts. The
+observed counts were 76 and 71. Always moving disk 1 and choosing its
+destination uniformly would average 20 optimal moves in 80, since only
+half these boards require disk 1. The data suggest a strong disk preference
+with uncertain destination choice. They cannot establish random sampling
+of destinations or identify an internal strategy.
+
+Within each model and form, compare every usable reply on one member
+of a board pair to every usable reply on the other. The buried swap
+changed the optimum in every pair. Across the swaps, replies differed in
+82/156 comparisons for 6.3 and 83/160 for 6.2. Identical-input repeats
+differed in 53/117 and 69/120 respectively. The comparisons overlap.
+Only 6.3 showed more disagreement across the swaps than within a board.
+
+**Panel limitation.** The four positions confound disk and destination.
+The optimal disk-1 moves always go between A and B. The optimal disk-2
+moves always go to C. Always moving disk 1 between A and B would score
+40/80 without using any buried ranks. For example, 6.2 gave exactly
+the same pooled move counts on A1 and A2 despite their different optima
+(9 BA, 8 BC, 3 AC each). The paired successes give little evidence of
+reliable adjustment. The 6.3 width difference is worth noting, but exact
+text and labels gave no consistent improvement, and even wider disks
+left 6.3 moving disk 1 on 30/32 image trials. Whether the width pattern
+transfers to other positions or reflects easier size ordering remains
+open. Four rounds give repeated draws on just two pairs of boards.
+
+<details>
+<summary>All moves in round order and verification</summary>
+
+Disk positions run from smallest to largest. A1 is `BAABCB` (optimal AC),
+A2 `BABACB` (BA), B1 `ABCACA` (AB), B2 `ABCCAA` (BC). AC denotes
+`MOVE A C`. Counts are zero except the parenthesized count. The
+[case file](../data/rank-development.toml) and [schedule](../data/rank-repeat.toml)
+identify these as pairs `new-a` and `new-b`.
+
+| Board | Form | 6.3 rounds 1–4 | 6.2 rounds 1–4 |
+| --- | --- | --- | --- |
+| A1 | `plain` | BA BA BC BC | BC BC BC BA |
+| A1 | `wide` | BA AC BA BA | BA BA BA BC |
+| A1 | `numbered` | BA BA BC BA | BC BC AC BA |
+| A1 | `wide-numbered` | BC BC BC BC | BA BC BA BC |
+| A1 | `text` | BA BA BC BA | BA BA AC AC |
+| A2 | `plain` | BC BC BC BA(37) | BA BC BC BA |
+| A2 | `wide` | BA BA BC BA | BA BC BC BA |
+| A2 | `numbered` | BC BC AC BC | BA BA AC BA |
+| A2 | `wide-numbered` | BC BC BC BA | BC BC BA BC |
+| A2 | `text` | BA BC BC BA | BC BA AC AC |
+| B1 | `plain` | AC AC AB AC | AB AB BC AB |
+| B1 | `wide` | AB AB AC AB | AB AB AB AC |
+| B1 | `numbered` | AC AC AC AC | AB AB AC AB |
+| B1 | `wide-numbered` | AC AC AB AB | AB AB AB AB |
+| B1 | `text` | BC AC AB AB | AB BC AB AC |
+| B2 | `plain` | AB AB AB AC | AB AC AC AB |
+| B2 | `wide` | AB AB AB AB | AC AB AB AB |
+| B2 | `numbered` | AC AB AB AC | AB AB AC AC |
+| B2 | `wide-numbered` | BC AC AB AC | AB AB BC AB |
+| B2 | `text` | AC AC AC AC | AB AC AB AB |
+
+The [repeat summary](../../../src/visual_hanoi/rank_repeat.py)
+reproduced all 40 groups in `repeats.json`. A separate check using the
+raw replies and a reverse breadth-first search of 729 six-disk positions
+agreed. All 159 zero-count responses contained only a message. The
+positive response contained a reasoning item followed by a message.
+
+</details>

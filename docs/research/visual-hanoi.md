@@ -278,7 +278,12 @@ check, ask for the stacks from bottom to top and score exact reconstruction.
 Never supply this answer to the player. The narrower
 [disk-width probe](../../experiments/visual_hanoi/notes/findings.md#independent-disk-width-probe)
 showed that both models could compare the specified disks directly on the
-development images. Whether they use those comparisons during play remains open.
+development images. The [four-board repeat probe](../../experiments/visual_hanoi/notes/findings.md#first-moves-and-repeatability)
+found a higher score with wider gaps for 6.3, concentrated on the two
+positions requiring disk 1. Both versions still favored moving disk 1
+when disk 2 was optimal. On these pairs [the correct disk also predicts
+the destination](../../experiments/visual_hanoi/notes/findings.md#does-variation-suggest-guessing).
+Whether easier visual ordering helps on other positions remains open.
 
 ## Single-move evaluation
 
