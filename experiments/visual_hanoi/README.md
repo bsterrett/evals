@@ -7,6 +7,22 @@ Astra comparison. The [findings note](notes/findings.md) records the user's
 position on each probe. GPT-6 (Codex) prepared the implementation and these
 instructions with GPT-6 subagents.
 
+## Grayscale, brightness order and first-move reliability
+
+The [prospective study](protocols/ordered-gray-v1.md) separates removing
+hue from adding a visual cue to rank. Each Astra receives 16 fresh requests
+for each of 20 [boards](data/ordered-gray-v1.toml) in eight palettes.
+The [user's predictions](notes/findings.md#grayscale-and-brightness-order)
+concern the grayscale advantage, direction of the brightness cue and
+near-perfect first moves. The 95% screen keeps the three new high-contrast
+palettes separate from the original five.
+
+Reserve these 20 layouts and their A/B mirrors for this study. Two
+six-disk layouts use all three pegs, leaving 100 unused mirror classes
+in the earlier fully occupied six-disk pool. The prospective protocol
+specifies treatment of previously visited positions and the scope of
+inference.
+
 ## Color and disk count
 
 The [reviewed results](notes/findings.md#what-changed-with-palette-and-disk-count)
@@ -371,6 +387,8 @@ uv run --no-sync python -m visual_hanoi.probe --rank-repeat
 uv run --no-sync python -m visual_hanoi.probe --rank-repeat --dry-run
 uv run --no-sync python -m visual_hanoi.probe --color-count
 uv run --no-sync python -m visual_hanoi.probe --color-count --dry-run
+uv run --no-sync python -m visual_hanoi.probe --ordered-gray
+uv run --no-sync python -m visual_hanoi.probe --ordered-gray --dry-run
 uv run --no-sync python -m visual_hanoi.probe --suppression
 uv run --no-sync python -m visual_hanoi.probe --suppression --dry-run
 uv run --no-sync python -m visual_hanoi.probe --factorial
@@ -383,7 +401,8 @@ Runs go under `artifacts/runs/visual_hanoi/<run-id>/` and stay local. Read
 `manifest.json` pins the cases, settings, dependencies and source identity.
 `status.json` and `artifact_checksums.json` record completion and file hashes.
 
-Select color and disk count with `--color-count`, the repeated width
+Select the brightness comparison with `--ordered-gray`, color and disk
+count with `--color-count`, the repeated width
 controls with `--rank-repeat`, the planning-language
 comparison with `--factorial`, the earlier
 calibration with `--suppression`, the numbered-disk control with
@@ -393,7 +412,7 @@ to gameplay. Live use requires separate
 approval, the reviewed commit pushed first, the
 shared ledger, a configured `OPENAI_API_KEY` in the process environment, and
 all three explicit flags `--live --confirm-live-spend --max-spend-usd 3.00`
-for the development probes. Only `--factorial` requires
-`12.00` as its limit.
+for the development probes. The required limit for `--factorial` is
+`12.00`, and for `--ordered-gray` it is `32.00`.
 After a paid run, review the raw transcripts with the user before analysis
 or designing a further run.

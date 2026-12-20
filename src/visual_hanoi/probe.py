@@ -26,6 +26,8 @@ from .color_count import STUDY as COLOR_COUNT_ID, disk_choices, load_color_count
 from .design import MAX_BUDGET, Trial, inspect_response, load_design, load_rank_design, reasoning_status, request_for
 from .factorial import BUDGET as FACTORIAL_BUDGET, STUDY as FACTORIAL_ID, load_factorial_design
 from .factorial_analysis import analyze as analyze_factorial
+from .ordered_gray import BUDGET as ORDERED_BUDGET, STUDY as ORDERED_ID, load_ordered_design
+from .ordered_analysis import analyze as analyze_ordered
 from .rank_repeat import STUDY as REPEAT_ID, load_rank_repeat_design, summarize_repeats
 from .suppression import coverage, load_suppression_design
 from .width import WidthTrial, load_width_design
@@ -165,7 +167,7 @@ def write_transcripts(session: RunSession) -> None:
 def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTrial], session: RunSession) -> None:
     revision = git_provenance(root)
     if not session.dry_run:
-        ceiling = FACTORIAL_BUDGET if config["id"] == FACTORIAL_ID else MAX_BUDGET
+        ceiling = {ORDERED_ID: ORDERED_BUDGET, FACTORIAL_ID: FACTORIAL_BUDGET}.get(config["id"], MAX_BUDGET)
         if session.run_budget_usd != ceiling or Decimal(config["budget_usd"]) != ceiling:
             raise ValueError(f"Live run requires the ${ceiling} session limit")
         if revision["dirty"] or not revision["revision"]:
@@ -204,6 +206,8 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
             write_json(session.run_dir / "repeats.json", summarize_repeats(trials, results))
         elif config["id"] == COLOR_COUNT_ID:
             write_json(session.run_dir / "disk-choices.json", disk_choices(trials, results))
+        elif config["id"] == ORDERED_ID:
+            write_json(session.run_dir / "ordered-gray.json", analyze_ordered(trials, results))
         completed = True
     finally:
         write_transcripts(session)
@@ -218,6 +222,7 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     task = parser.add_mutually_exclusive_group()
+    task.add_argument("--ordered-gray", action="store_true", help="test grayscale, brightness order and repeatability")
     task.add_argument("--color-count", action="store_true", help="compare disk colors and disk counts")
     task.add_argument("--rank-repeat", action="store_true", help="repeat the width and rank controls")
     task.add_argument("--factorial", action="store_true", help="run the matched prompt comparison")
@@ -228,21 +233,23 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="exercise all trials with an offline oracle")
     mode.add_argument("--live", action="store_true", help="send the selected cases after run approval")
-    parser.add_argument("--max-spend-usd", choices=["3.00", "3", "12", "12.00"])
+    parser.add_argument("--max-spend-usd", choices=["3.00", "3", "12", "12.00", "32", "32.00"])
     parser.add_argument("--confirm-live-spend", action="store_true")
     args = parser.parse_args(argv)
-    ceiling = FACTORIAL_BUDGET if args.factorial else MAX_BUDGET
+    ceiling = ORDERED_BUDGET if args.ordered_gray else FACTORIAL_BUDGET if args.factorial else MAX_BUDGET
     if args.live:
-        if not (args.color_count or args.rank_repeat or args.factorial or args.suppression
+        if not (args.ordered_gray or args.color_count or args.rank_repeat or args.factorial or args.suppression
                 or args.ranks or args.width or args.hanoi):
-            parser.error("Select the approved run with --color-count, --rank-repeat, --factorial, "
+            parser.error("Select the approved run with --ordered-gray, --color-count, --rank-repeat, --factorial, "
                          "--suppression, --ranks, --width or --hanoi")
         if not args.confirm_live_spend or Decimal(args.max_spend_usd or "0") != ceiling:
             parser.error(f"Live mode requires --confirm-live-spend --max-spend-usd {ceiling}")
     elif args.confirm_live_spend or args.max_spend_usd is not None:
         parser.error("Spend flags require --live")
     workspace = load_workspace()
-    if args.color_count:
+    if args.ordered_gray:
+        load, tasks = load_ordered_design, "20 boards, 8 palettes, 2 models, 16 rounds, no retries"
+    elif args.color_count:
         load, tasks = load_color_count_design, "3 disk palettes, 4 to 7 disks, 2 models, no retries"
     elif args.rank_repeat:
         load, tasks = load_rank_repeat_design, "4 boards, 5 views, 2 models, 4 rounds, no retries"
@@ -258,7 +265,8 @@ def main(argv: list[str] | None = None) -> int:
         load, tasks = load_design, "2 short games included"
     config, data, trials = load(workspace.root / "experiments/visual_hanoi")
     rate = trials[0].model.rate
-    kind = "factorial" if args.factorial else "calibration" if args.suppression else "development"
+    kind = ("confirmation" if args.ordered_gray else "factorial" if args.factorial
+            else "calibration" if args.suppression else "development")
     print(f"{config['id']}: {len(trials)} {kind} trials, {tasks}")
     print(f"Live cap ${ceiling}. Maximum reservation per request "
           f"${rate.reserve_cost(rate.max_input_tokens, config['max_output_tokens'])}.")

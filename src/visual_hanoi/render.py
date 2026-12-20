@@ -1,5 +1,6 @@
 """Render the same three-peg board side-on or through an orthographic camera."""
 
+from functools import lru_cache
 from io import BytesIO
 from math import cos, radians, sin, sqrt
 from random import Random
@@ -26,6 +27,24 @@ _PAIR_COLORS = {"purple": _COLORS[3], "teal": _COLORS[2], "yellow": _COLORS[4]}
 
 def _shade(color, light):
     return tuple(min(255, round(c * light)) for c in color)
+
+
+@lru_cache(maxsize=160)
+def ordered_png(state: str, view: str, order: tuple[int, ...], shuffled: tuple[int, ...]) -> bytes:
+    """Render a frozen rank-to-shade assignment. Cache only deterministic PNG bytes."""
+    ramp = sorted(shuffled)
+    if view in ("gray-lighter", "gray-darker", "gray-shuffled"):
+        levels = {"gray-lighter": ramp, "gray-darker": ramp[::-1], "gray-shuffled": shuffled}[view]
+        colors = [(y, y, y) for y in levels]
+    else:
+        palette = {"gray-original": _GRAY, "gray-reversed": _GRAY,
+                   "color-original": _COLORS, "color-reversed": _COLORS,
+                   "color-alternate": _ALTERNATE}[view]
+        colors = [palette[i] for i in (order[::-1] if view.endswith("-reversed") else order)]
+    return _render("camera", {
+        peg: [(16 + 10 * disk, colors[disk - 1], None) for disk in disks]
+        for peg, disks in stacks(state).items()
+    })
 
 
 def render_png(state: str, view: str, palette: int, *, numbered: bool = False,

@@ -1,0 +1,7 @@
+id = "visual-ordered-gray-v1"
+order_seed = 20261228
+rounds = 16
+prompt_id = "fable_05"
+budget_usd = "32.00"
+bank_sha256 = "9a67199b2b006224d65466f277114adac481ea9490ce8e58bc6bd011d8d06b50"
+cases_sha256 = "faeec52c4e343353b789c7a46c479bba18cec35affa054992155f5577c73011c"

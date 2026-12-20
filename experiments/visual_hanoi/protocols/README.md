@@ -1,5 +1,11 @@
 # Visual Hanoi protocols
 
+[Grayscale and brightness order v1](ordered-gray-v1.md) covers 20
+[previously unused layouts](../data/ordered-gray-v1.toml), eight
+palettes, and the [fixed settings](../configs/ordered-gray-v1.toml)
+for 16 rounds. The [earlier color probe](../notes/findings.md#color-and-disk-count)
+motivated these comparisons.
+
 [Planning language and guessing v1](factorial-v1.md) is the frozen protocol
 for the [completed six-prompt test](../notes/findings.md#planning-language-and-guessing)
 on 48 fresh boards. Nine further prompts shared those boards for exploration.

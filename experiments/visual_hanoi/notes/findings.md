@@ -671,3 +671,28 @@ models were on `CBCA`, where the optimal move was B→A. Astra 6.3 got
 1/4 correct there and 6.2 got 2/4. Five of the eight four-disk inputs
 (model × board) produced the correct answer in all four rounds. The
 four replies for an input measure repeatability on one picture.
+
+## Grayscale and brightness order
+
+Prospective [first-move comparison](../protocols/ordered-gray-v1.md),
+2026-12-20. The [previous palette result](#what-changed-with-palette-and-disk-count)
+motivated the question. Regenerating all four saved grayscale images
+reproduced their bytes. The base grays from smallest to largest were
+145, 136, 108, 117, 176, 118 for A and 136, 108, 145, 118, 117, 176
+for B. Neither sequence is monotone. The new ordered conditions test
+an additional cue to rank.
+
+- The user asked for three through seven disks, “16 trials each for each
+  board and model” and “minimum of 2, but ideally 4” boards per size.
+  The accepted design retains three color schemes and two gray controls,
+  adding a lighter-with-size order, a darker-with-size order and a
+  shuffle of the same high-contrast shades.
+- “I don't expect the grayscale improvement to hold through a more
+  powerful test. I think a 20 point difference would be meaningful.”
+- “Either direction should help about equally.” The user specified a
+  difference of “Less than 10 percentage points”. Asked for the reason
+  behind the predictions, the user wrote “Mostly that I dont know in
+  advance what the mechanism would be combined with how small the effect was”.
+- The user asked whether a disk count “fully reduces variability” and
+  specified “At least 95% correct with zero reported reasoning”. The
+  protocol separates repeated identical answers from optimality.

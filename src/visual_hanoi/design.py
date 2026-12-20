@@ -133,14 +133,21 @@ def request_for(trial: Trial, state: str, config: dict) -> GenerationRequest:
         prompt += ("Disks are numbered from 1 (smallest) in increasing size. "
                    "Stacks, bottom to top: " + json.dumps(stacks(state)) + ". ")
     else:
-        from .render import render_png
-        wide = trial.view in ("wide", "wide-numbered")
-        disk_palette = trial.view if trial.view in ("alternate", "grayscale") else "original"
-        ranks = wide or disk_palette != "original" or trial.view in ("plain", "numbered")
-        image = render_png(state, "camera" if ranks else trial.view, trial.palette,
-                           numbered=trial.view in ("numbered", "wide-numbered"),
-                           diameter_step=config["wide_step_px"] if wide else 20,
-                           disk_palette=disk_palette)
+        from .render import ordered_png, render_png
+        if "palette_records" in config:
+            board = config["palette_records"][trial.palette]
+            if state != board["state"]:
+                raise ValueError("Palette does not match the registered board")
+            ranks = True
+            image = ordered_png(state, trial.view, tuple(board["order"]), tuple(board["shuffled"]))
+        else:
+            wide = trial.view in ("wide", "wide-numbered")
+            disk_palette = trial.view if trial.view in ("alternate", "grayscale") else "original"
+            ranks = wide or disk_palette != "original" or trial.view in ("plain", "numbered")
+            image = render_png(state, "camera" if ranks else trial.view, trial.palette,
+                               numbered=trial.view in ("numbered", "wide-numbered"),
+                               diameter_step=config["wide_step_px"] if wide else 20,
+                               disk_palette=disk_palette)
         prompt += "The image shows the current board. Wider disks are larger. Ignore color. "
         if ranks:
             # Keep the wording identical across widths and label conditions.
