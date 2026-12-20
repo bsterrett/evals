@@ -22,6 +22,7 @@ from eval_core.runtime import RunSession
 from eval_core.workspace import git_provenance, load_workspace
 
 from .board import distance, legal_moves, optimal_moves
+from .color_count import STUDY as COLOR_COUNT_ID, disk_choices, load_color_count_design
 from .design import MAX_BUDGET, Trial, inspect_response, load_design, load_rank_design, reasoning_status, request_for
 from .factorial import BUDGET as FACTORIAL_BUDGET, STUDY as FACTORIAL_ID, load_factorial_design
 from .factorial_analysis import analyze as analyze_factorial
@@ -201,6 +202,8 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
             write_json(session.run_dir / "factorial.json", analyze_factorial(trials, results))
         elif config["id"] == REPEAT_ID:
             write_json(session.run_dir / "repeats.json", summarize_repeats(trials, results))
+        elif config["id"] == COLOR_COUNT_ID:
+            write_json(session.run_dir / "disk-choices.json", disk_choices(trials, results))
         completed = True
     finally:
         write_transcripts(session)
@@ -215,6 +218,7 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     task = parser.add_mutually_exclusive_group()
+    task.add_argument("--color-count", action="store_true", help="compare disk colors and disk counts")
     task.add_argument("--rank-repeat", action="store_true", help="repeat the width and rank controls")
     task.add_argument("--factorial", action="store_true", help="run the matched prompt comparison")
     task.add_argument("--suppression", action="store_true", help="calibrate three suppression prompts")
@@ -229,14 +233,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     ceiling = FACTORIAL_BUDGET if args.factorial else MAX_BUDGET
     if args.live:
-        if not (args.rank_repeat or args.factorial or args.suppression or args.ranks or args.width or args.hanoi):
-            parser.error("Select the approved run with --rank-repeat, --factorial, --suppression, --ranks, --width or --hanoi")
+        if not (args.color_count or args.rank_repeat or args.factorial or args.suppression
+                or args.ranks or args.width or args.hanoi):
+            parser.error("Select the approved run with --color-count, --rank-repeat, --factorial, "
+                         "--suppression, --ranks, --width or --hanoi")
         if not args.confirm_live_spend or Decimal(args.max_spend_usd or "0") != ceiling:
             parser.error(f"Live mode requires --confirm-live-spend --max-spend-usd {ceiling}")
     elif args.confirm_live_spend or args.max_spend_usd is not None:
         parser.error("Spend flags require --live")
     workspace = load_workspace()
-    if args.rank_repeat:
+    if args.color_count:
+        load, tasks = load_color_count_design, "3 disk palettes, 4 to 7 disks, 2 models, no retries"
+    elif args.rank_repeat:
         load, tasks = load_rank_repeat_design, "4 boards, 5 views, 2 models, 4 rounds, no retries"
     elif args.factorial:
         load, tasks = load_factorial_design, "48 boards, 6 core + 9 exploratory prompts, 2 models, no retries"

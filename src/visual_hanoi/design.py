@@ -135,10 +135,12 @@ def request_for(trial: Trial, state: str, config: dict) -> GenerationRequest:
     else:
         from .render import render_png
         wide = trial.view in ("wide", "wide-numbered")
-        ranks = wide or trial.view in ("plain", "numbered")
+        disk_palette = trial.view if trial.view in ("alternate", "grayscale") else "original"
+        ranks = wide or disk_palette != "original" or trial.view in ("plain", "numbered")
         image = render_png(state, "camera" if ranks else trial.view, trial.palette,
                            numbered=trial.view in ("numbered", "wide-numbered"),
-                           diameter_step=config["wide_step_px"] if wide else 20)
+                           diameter_step=config["wide_step_px"] if wide else 20,
+                           disk_palette=disk_palette)
         prompt += "The image shows the current board. Wider disks are larger. Ignore color. "
         if ranks:
             # Keep the wording identical across widths and label conditions.

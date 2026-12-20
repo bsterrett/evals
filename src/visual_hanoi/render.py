@@ -13,6 +13,14 @@ _COLORS = (
     (43, 122, 206), (235, 98, 70), (19, 163, 142), (147, 95, 201),
     (240, 169, 42), (199, 72, 136), (128, 173, 47),
 )
+# Change hue at each palette index, keeping the rounded base gray value.
+# The gray version changes the disks only. The rest of the scene stays fixed.
+_ALTERNATE = (
+    (169, 95, 16), (36, 174, 201), (216, 72, 94), (99, 150, 44),
+    (156, 178, 216), (35, 163, 98), (158, 125, 216),
+)
+_GRAY = tuple((round(.299*r + .587*g + .114*b),) * 3 for r, g, b in _COLORS)
+_PALETTES = {"original": _COLORS, "alternate": _ALTERNATE, "grayscale": _GRAY}
 _PAIR_COLORS = {"purple": _COLORS[3], "teal": _COLORS[2], "yellow": _COLORS[4]}
 
 
@@ -21,14 +29,14 @@ def _shade(color, light):
 
 
 def render_png(state: str, view: str, palette: int, *, numbered: bool = False,
-               diameter_step: int = 20) -> bytes:
+               diameter_step: int = 20, disk_palette: str = "original") -> bytes:
     """Each character gives one disk's peg. Optional size ranks start at 1 for the smallest."""
     board = stacks(state)
     if len(state) < 2:
         raise ValueError("Expected at least two disks")
     if diameter_step not in (20, 24) or 52 + diameter_step * (len(state) - 1) > 172:
         raise ValueError("Unsupported disk spacing for this board")
-    colors = list(_COLORS)
+    colors = list(_PALETTES[disk_palette])
     Random(palette).shuffle(colors)
     # Hold the smallest diameter at 52 px when changing the gap between ranks.
     radii = [26 + i * (diameter_step // 2) for i in range(len(state))]

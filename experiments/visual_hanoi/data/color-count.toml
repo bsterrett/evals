@@ -1,0 +1,18 @@
+id = "visual-color-count-dev-v1"
+split = "development"
+order_seed = 20261224
+rounds = 4
+
+# Each row holds the top ranks, legal moves and optimal first action fixed
+# as the number of disks increases. Rows 1 and 2 require disks 1 and 2.
+[[families]]
+id = "X"
+palette = 12
+move = ["ACBB", "ACBAB", "ACBAAB", "ACBAAAB"]
+stay = ["ACBA", "ACBBA", "ACBCCA", "ACBBCCA"]
+
+[[families]]
+id = "Y"
+palette = 92
+move = ["CBBA", "CBCAB", "CBBABB", "CBBABAB"]
+stay = ["CBCA", "CBBAA", "CBBABA", "CBBABBA"]

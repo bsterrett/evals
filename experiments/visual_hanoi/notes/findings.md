@@ -566,3 +566,13 @@ agreed. All 159 zero-count responses contained only a message. The
 positive response contained a reasoning item followed by a message.
 
 </details>
+
+## Color and disk count
+
+The user chose four repetitions of all 56 model and image combinations
+for this expanded [development probe](../README.md#color-and-disk-count),
+2026-12-20. The two comparisons are exploratory.
+
+- **Question.** Does changing disk colors or showing grayscale disks change disk-1 choice? Does the model move disk 1 more often as the board grows when another disk should move?
+- **User's predictions.** “I expect color to be unimportant because none of the other visual variations were significant. But it remains untested and I want to be thorough.” “I expect smallest disk to be guessed more frequently with more disks to sort.” The earlier visual comparisons were descriptive, with no significance test.
+- **What to inspect.** Compare the three palettes on the same positions and the four disk counts within each series, separating cases where disk 1 should move or stay. Track zero-count eligibility, legal choices and optimality. The user wrote “I think a 20 percentage point difference in first disk selection would be meaningful.”

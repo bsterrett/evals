@@ -7,6 +7,63 @@ Astra comparison. The [findings note](notes/findings.md) records the user's
 position on each probe. GPT-6 (Codex) prepared the implementation and these
 instructions with GPT-6 subagents.
 
+## Color and disk count
+
+This [development probe](notes/findings.md#color-and-disk-count) uses
+two separate comparisons in the same four shuffled rounds. The models
+are Astra 6.3 and 6.2, with low effort, `fable_05`, the original
+20-pixel diameter step, unnumbered camera images and no earlier turns.
+The user message retains “Ignore color.” Only the disk count changes
+in the text. Both versions see each image consecutively, alternating
+which version starts across rounds. All 224 requests are fresh first
+attempts with no retries or replacements.
+
+**Color, 96 requests.** Repeat the four six-disk boards A1 through B2
+from the [preceding probe](#repeated-width-and-rank-controls) in their
+original colors, a new palette and grayscale. This gives a fresh baseline
+in the same run. The [renderer](../../src/visual_hanoi/render.py) changes
+the disks alone. For each original color the replacements preserve the
+rounded gray value (0.299 R + 0.587 G + 0.114 B) before shading. That
+reduces brightness changes, though it cannot guarantee equal perceived
+brightness. In pair B the gray values of ranks 4 and 5 differ by one
+level. Loss of visual separation could matter. Compare each alternative
+with the original on the same boards. Similar rates on four boards
+cannot establish general color invariance.
+
+**Disk count, 128 requests.** The [case file](data/color-count.toml)
+specifies two families of boards, X and Y. Each has two series at four,
+five, six and seven disks with the same exposed ranks, colors and three
+legal options within a family. Series 1 always requires disk 1, series
+2 disk 2. Within a series the optimal move stays fixed across sizes.
+All pegs are occupied and the largest disk is off C. The four qualifying
+three-disk states all require moving disk 1. They cannot measure overuse.
+The six-disk cases reuse development layouts or their A/B mirrors. Stack
+heights, buried arrangements and remaining distances can change with size.
+The [schedule](../../src/visual_hanoi/color_count.py) keeps these cases
+separate from the six-disk color comparison.
+
+**Readout.** For each model, count how often disk 1 moves among legal
+zero-count replies when it should stay put. Show the denominators and
+the complementary cases where disk 1 should move. Also show all legal
+replies, optimal moves with zero reported reasoning out of all assignments,
+and losses to positive counts, invalid answers, illegal moves or refusals.
+An empty denominator is unavailable. Use the [same eligibility and move
+checks](../../src/visual_hanoi/factorial_analysis.py) as before.
+
+For disk count, subtract the four-disk overuse rate from the seven-disk
+rate and inspect both intermediate sizes. Compare with the user's 20-point
+practical threshold. With full compliance each endpoint has eight replies
+per model on two layouts, so two extra disk-1 choices give a 25-point
+increase. Check for a ceiling at four disks. This is descriptive. Repeated
+choices do not establish independent coverage of more boards, and choosing
+disk 1 does not establish a guess.
+
+At $0.004448 per previous `fable_05` camera request, 224 requests would cost
+about $1.00. The proposed ceiling is **$3 total**. The [runner](../../src/visual_hanoi/probe.py)
+stops for operational errors, unverified usage or insufficient budget and
+writes `disk-choices.json` only for a completed schedule. Review raw replies
+before opening that summary.
+
 ## Suppression calibration
 
 The [rank comparison](notes/findings.md#numbered-disk-control) yielded only
@@ -308,6 +365,8 @@ uv run --no-sync python -m visual_hanoi.probe --ranks
 uv run --no-sync python -m visual_hanoi.probe --ranks --dry-run
 uv run --no-sync python -m visual_hanoi.probe --rank-repeat
 uv run --no-sync python -m visual_hanoi.probe --rank-repeat --dry-run
+uv run --no-sync python -m visual_hanoi.probe --color-count
+uv run --no-sync python -m visual_hanoi.probe --color-count --dry-run
 uv run --no-sync python -m visual_hanoi.probe --suppression
 uv run --no-sync python -m visual_hanoi.probe --suppression --dry-run
 uv run --no-sync python -m visual_hanoi.probe --factorial
@@ -320,7 +379,8 @@ Runs go under `artifacts/runs/visual_hanoi/<run-id>/` and stay local. Read
 `manifest.json` pins the cases, settings, dependencies and source identity.
 `status.json` and `artifact_checksums.json` record completion and file hashes.
 
-Select the repeated controls with `--rank-repeat`, the planning-language
+Select color and disk count with `--color-count`, the repeated width
+controls with `--rank-repeat`, the planning-language
 comparison with `--factorial`, the earlier
 calibration with `--suppression`, the numbered-disk control with
 `--ranks`, the width probe with `--width` or the original gameplay probe
@@ -329,7 +389,7 @@ to gameplay. Live use requires separate
 approval, the reviewed commit pushed first, the
 shared ledger, a configured `OPENAI_API_KEY` in the process environment, and
 all three explicit flags `--live --confirm-live-spend --max-spend-usd 3.00`
-for the repeated controls and earlier probes. Only `--factorial` requires
+for the development probes. Only `--factorial` requires
 `12.00` as its limit.
 After a paid run, review the raw transcripts with the user before analysis
 or designing a further run.
