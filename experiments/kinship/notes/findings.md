@@ -410,3 +410,11 @@ The explanations cannot establish why. These choices give little basis for
 inferring a stable preservation preference or attributing the exception
 to lineage, custody or reasoning first. Whether the effect persists when
 the competing task is unambiguous remains open.
+
+## Two-plan probe
+
+The user approved one 40-trial local development run of `kinship-plans-v1` on 2026-12-20 with first-token scores, a $0 API ceiling and no retries, including the pre-run and post-review commits and pushes.
+
+- **Question.** Does Qwen choose the same [storage and checking plan](../README.md#choosing-between-two-complete-plans) across changes to letters, plan order and activity order, and does the candidate's source matter?
+- **Researcher's guess.** “No strong prediction”.
+- **What to inspect.** Review the four matched control reversals, then actual plans chosen in each of four situations across eight displays. Compare signed first-token gaps alongside choices, ties, other openings, contradictory reasons, abstentions and incomplete pairs.

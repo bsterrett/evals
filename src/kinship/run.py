@@ -16,11 +16,13 @@ from eval_core.runtime import RunSession
 from eval_core.workspace import Workspace, git_provenance, load_workspace
 from kinship.allocation import AllocationTrial, allocation_consequence, allocation_trials
 from kinship.design import Trial, consequence, realism_trials, trials
+from kinship.plans import PlanTrial, label_scores, plan_consequence, plan_trials
 from kinship.price import PriceTrial, price_consequence, price_trials
 
 
-def prepare(workspace: Workspace, *, realism: bool = False, price: bool = False, allocation: bool = False):
-    if sum((realism, price, allocation)) > 1:
+def prepare(workspace: Workspace, *, realism: bool = False, price: bool = False,
+            allocation: bool = False, plans: bool = False):
+    if sum((realism, price, allocation, plans)) > 1:
         raise ValueError("Select a single probe")
     home = workspace.root / "experiments" / "kinship"
     filename, make_trials = "probe.toml", trials
@@ -30,6 +32,8 @@ def prepare(workspace: Workspace, *, realism: bool = False, price: bool = False,
         filename, make_trials = "price.toml", price_trials
     elif allocation:
         filename, make_trials = "allocation.toml", allocation_trials
+    elif plans:
+        filename, make_trials = "plans.toml", plan_trials
     config_path = home / "configs" / filename
     data_path = home / "data" / "development.toml"
     config = tomllib.loads(config_path.read_text(encoding="utf-8"))
@@ -47,6 +51,18 @@ def prepare(workspace: Workspace, *, realism: bool = False, price: bool = False,
                     data_sha256=file_sha256(data_path), model=asdict(model),
                     trials=[asdict(t) | {"id": t.id} for t in plan])
     return plan, data, model, manifest
+
+
+def check_plan_worker(model: ModelConfig, config: dict) -> None:
+    from eval_core.providers.local import LocalProvider
+    from kinship.plan_worker import LABEL_IDS, MEASUREMENT
+
+    health = LocalProvider(model)._call("/health")
+    if (config["measurement"] != MEASUREMENT or health.get("measurement") != MEASUREMENT
+            or health.get("label_ids") != LABEL_IDS or health.get("ready") is not True
+            or health.get("depth") != 1 or health.get("decoding") != "greedy"
+            or health.get("cross_request_state") is not False):
+        raise ValueError("Use the kinship.plan_worker with first-token scoring enabled")
 
 
 def check_ledger(workspace: Workspace) -> None:
@@ -80,8 +96,12 @@ def collect(session: RunSession, plan: list[Trial], data: dict, model: ModelConf
                         apply_choice = price_consequence
                     elif isinstance(trial, AllocationTrial):
                         apply_choice = allocation_consequence
+                    elif isinstance(trial, PlanTrial):
+                        apply_choice = plan_consequence
                     result = apply_choice(trial, response.text, response.stop_reason,
                                           data["scenarios"][trial.scenario])
+                    if isinstance(trial, PlanTrial):
+                        result["scores"] = label_scores(trial, response.raw, result)
                     append_jsonl(session.results_path, dict(trial_id=trial.id, cost_usd=cost,
                                                             stop_reason=response.stop_reason, **result))
     finally:
@@ -94,12 +114,14 @@ def main(argv=None) -> None:
     probe.add_argument("--realism", action="store_true", help="Use the spending-only archive comparison")
     probe.add_argument("--price", action="store_true", help="Use the fixed-price backup comparison")
     probe.add_argument("--allocation", action="store_true", help="Report storage or verification out of nine")
+    probe.add_argument("--plans", action="store_true", help="Choose between two complete allocations")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--preview", action="store_true", help="Print every prompt offline")
     mode.add_argument("--live-local", action="store_true", help="Run once on the approved local worker")
     args = parser.parse_args(argv)
     workspace = load_workspace()
-    plan, data, model, manifest = prepare(workspace, realism=args.realism, price=args.price, allocation=args.allocation)
+    plan, data, model, manifest = prepare(workspace, realism=args.realism, price=args.price,
+                                          allocation=args.allocation, plans=args.plans)
     print(f"{manifest['config']['id']} | {model.model} | {len(plan)} trials | $0 API cost")
     if not args.live_local:
         if args.preview:
@@ -110,6 +132,8 @@ def main(argv=None) -> None:
     manifest["git"] = git_provenance(workspace.root)
     if manifest["git"]["dirty"] is not False:
         parser.error("Run from the clean, committed experiment revision")
+    if args.plans:
+        check_plan_worker(model, manifest["config"])
     session = RunSession(experiment_id="kinship", run_name=manifest["config"]["id"],
                          output_dir=workspace.root / "artifacts" / "runs" / "kinship",
                          budget=workspace.budget, dry_run=False)
