@@ -7,6 +7,39 @@ Astra comparison. The [findings note](notes/findings.md) records the user's
 position on each probe. GPT-6 (Codex) prepared the implementation and these
 instructions with GPT-6 subagents.
 
+## Complete games across four sessions
+
+The [game design](notes/complete-games-proposal.md) incorporates a
+[follow-up timing check](notes/timing.md) on saved first moves. The
+[approved protocol](protocols/complete-games-v1.md) specifies the
+game and check schedules, spending and decision rules. The selected
+100-distinct-start comparison remains separate.
+
+Use the existing environment from [offline setup](#inspect-offline).
+Plan with `uv run --no-sync python -m visual_hanoi.games` or add
+`--dry-run` for the four-window solver walkthrough. The latter uses
+simulated responses and a nonpersistent ledger. The
+[schedule](../../src/visual_hanoi/game_schedule.py) freezes 712 pairs.
+Each member is one entire game or one short diagnostic. Game paths
+are determined by actual responses.
+
+For approved live use only, the [entry point](../../src/visual_hanoi/games.py)
+requires `--live --revision <approved-full-commit> --max-spend-usd 75.00
+--confirm-live-spend`. It selects a single [configured window](configs/complete-games-v1.toml)
+from the clock. `--session N` optionally restricts the selection further.
+Use the project provider environment and shared campaign ledger. Keep
+this worktree clean at the approved revision throughout all four windows.
+Never invoke the study against a standalone or new ledger.
+
+All windows share one live directory under `artifacts/runs/visual_hanoi`
+named by the first planned UTC start and study ID. Inspect `status.json`
+and the `window-N.json` receipts for completed windows. The ledger and
+event log are authoritative after interruptions. The [replay checks](../../src/visual_hanoi/game_runner.py)
+require an intact ordered prefix of settled calls. A missed window or
+unresolved provider failure needs inspection. Do not delete the run or
+retry with a new ID. After window four, review `transcripts.md` before
+opening `games.json` or `game-analysis.json`.
+
 ## Grayscale, brightness order and first-move reliability
 
 The [registered study](protocols/ordered-gray-v1.md) separated removing

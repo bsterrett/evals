@@ -87,6 +87,10 @@ class OpenAIProvider(Provider):
                 raise ProviderError(f"OpenAI response with image input failed: {type(exc).__name__}") from None
             raise ProviderError(f"OpenAI generation failed: {exc}") from exc
         raw = _dump(response)
+        # The SDK exposes this response header outside the serialized body.
+        request_id = _value(response, "_request_id")
+        if isinstance(request_id, str) and request_id:
+            raw = {**raw, "_request_id": request_id}
         status = _value(response, "status")
         status_text = str(status) if status is not None else "unknown"
         errors: list[str] = []

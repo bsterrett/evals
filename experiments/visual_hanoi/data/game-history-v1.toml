@@ -1,0 +1,13 @@
+# Lexicographically smaller A/B orientation, split starts with largest off C.
+# Union of requested states in the first eight live manifests and event logs,
+# through visual-ordered-gray-v1 (20261220T195949Z). Includes game turns.
+# Contributing runs: visual_hanoi (20261219T000758Z), visual-color-count-dev-v1
+# (20261220T182522Z), and visual-ordered-gray-v1. BBA contributes AAB.
+seen = [
+  "AAB", "ACA", "ACB", "CAA", "CAB", "CCA",
+  "ABAB", "ABBA", "ABBB", "ACAB", "ACBA", "ACBB", "ACCB", "CAAB", "CACA", "CACB",
+  "AAABA", "ABBAB", "ACAAB", "ACBAB", "ACBBA", "ACCAB", "CAABB", "CACBA",
+]
+
+# docs/research/visual-hanoi.md, "When should the first move change?"
+illustrative = ["ABCAB", "ABCBA", "CAACA", "CACAA"]

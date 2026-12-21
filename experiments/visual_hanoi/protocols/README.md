@@ -1,5 +1,10 @@
 # Visual Hanoi protocols
 
+[Complete games v1](complete-games-v1.md) covers one study in four
+windows. The [settings](../configs/complete-games-v1.toml) and
+[prior exposure list](../data/game-history-v1.toml) determine the
+schedule. See the [game record](../notes/findings.md#complete-games-across-four-sessions).
+
 [Grayscale and brightness order v1](ordered-gray-v1.md) is the frozen
 protocol for the [completed comparison](../notes/findings.md#grayscale-and-brightness-order) of 20
 [previously unused layouts](../data/ordered-gray-v1.toml), eight

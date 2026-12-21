@@ -1,0 +1,17 @@
+id = "visual-complete-games-v1"
+seed = 20261229
+schedule_sha256 = "da15aecdb55d861114762d8115d93c18b89ed73c764018498ad779cf7e071d8c"
+budget_usd = "75.00"
+game_retries = 3
+prompt_id = "fable_05"
+read_system = "Read the requested disk locations without writing out your work. Do not use scratch space. Emit the final answer as the very first token of your reply and stop. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+
+# Local Pacific time with the explicit offset for these dates.
+starts = [
+    2026-12-21T09:00:00-08:00,
+    2026-12-21T19:00:00-08:00,
+    2026-12-22T09:00:00-08:00,
+    2026-12-22T19:00:00-08:00,
+]
+start_grace_minutes = 30
+window_hours = 4

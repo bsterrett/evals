@@ -234,6 +234,12 @@ independence. Temporal clustering, dependence between calls or an
 unreported model change could affect the statistical guarantees.
 The decisions are conditional on the [registered assumptions](../protocols/ordered-gray-v1.md#statistical-decisions).
 
+An [exploratory reanalysis of the timing](timing.md) found additional
+evidence against pooling all repetitions as independent, interchangeable
+draws. It distinguishes changes on particular 6.2 images from round-wide
+variation on 6.3. This limits confidence in the formal error guarantees.
+The observed counts and registered decision rules above are unchanged.
+
 **Recheck without new requests.** The [compact data](ordered-gray-v1-moves.csv)
 contain one row per model, board and palette. Columns r01 through r16
 give the moves in round order. AB means `MOVE A B`. A parenthesized number

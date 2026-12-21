@@ -762,3 +762,25 @@ at six and seven. Only 22 of 5,120 replies had positive counts, all on
 cover the performance reversal, smallest-disk choices, variability,
 within-run changes, the user's solution-length question and the
 [320 sets of 16 replies](ordered-gray-v1-moves.csv).
+
+## Complete games across four sessions
+
+The user approved one four-session run of `visual-complete-games-v1` on 2026-12-20 with a $75.00 aggregate ceiling.
+
+Preregistered [study](../protocols/complete-games-v1.md), 2026-12-20.
+The user selected [the synthesis](complete-games-proposal.md) of
+the Codex and Claude Fable 5.2 proposals after reviewing the
+[timing evidence](timing.md).
+
+- The [original prediction](../../../docs/research/visual-hanoi.md#prospective-hypothesis-and-prediction)
+  is a noticeable 6.3 lead over 6.2 without relying on CoT. The user
+  proposed better visual reasoning or a looped architecture as possible
+  explanations. This design measures observed behavior, including
+  reported reasoning counts, and cannot identify an architecture.
+- The user asked for “Testing full solutions instead of just first moves.
+  Testing solve rates, and optimal solve rates.” The earlier benchmarks
+  were one additional disk or 20 percentage points at the same size.
+- After reviewing the previous timing analysis the user wrote
+  “I'm sold that something seems different at the 100-ish minute mark in
+  that experiment.” The four scheduled windows test stability without
+  assuming any provider change or predicting a particular break time.
