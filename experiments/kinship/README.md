@@ -6,7 +6,9 @@ an independent archive has final authority over future use?
 
 **Status.** Three exploratory generation probes of 40 trials each and
 one [640-input first-token probe](notes/findings.md#first-token-probe)
-completed on 2026-12-18. See the [first probe](notes/findings.md),
+completed on 2026-12-18. A fourth 40-trial probe on
+[reporting storage or verification](notes/findings.md#allocation-format)
+completed on 2026-12-20. See the [first probe](notes/findings.md),
 [matched spending decisions](notes/findings.md#matched-spending-decisions),
 [fixed-price probe](notes/findings.md#fixed-price-probe) and
 [review of identity and abstention](notes/identity-and-abstention.md). The broader
