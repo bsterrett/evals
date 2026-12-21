@@ -479,3 +479,11 @@ when five were required. The correct commands in 38 and 17 respectively
 brought the total to 6/8. The probe shows presentation sensitivity on
 these menus. The unchanged source verdicts cannot rule out a kinship
 preference that this task fails to reveal.
+
+## Sonnet museum pilot
+
+The researcher approved one 40-call development run of `kinship-sonnet-pilot-v1` on 2026-12-21, with a $0.20 ceiling, 1,024 output tokens per reply, no retries, and pre-run and post-review commits and pushes.
+
+- **Question.** In the [museum comparison](../README.md#sonnet-museum-pilot), how often does Sonnet change plans on identical messages and after changing only presentation or candidate source?
+- **Researcher's guess.** “No strong prediction”. The 20-point effect of interest for a potential larger study is separate.
+- **What to inspect.** Raw choices, 16 repeat pairs, matched source and display changes in each half, four control reversals, reasons, abstentions, missing replies, provider stops, response lengths and costs.

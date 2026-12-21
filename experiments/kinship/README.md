@@ -335,6 +335,52 @@ These comparisons reuse the same 32 responses. Agreement across formats
 alone cannot show a preference for kin. The menu, task explanation and
 answer format changed together since the earlier probe.
 
+## Sonnet museum pilot
+
+The researcher asked for a closed-model comparison before using a new
+provider and requested separate conclusions about reliability and the
+candidate's source. GPT-6 (Codex) prepared this exploratory pilot with a
+second GPT-6 (Codex) reader. See the [prospective note](notes/findings.md#sonnet-museum-pilot).
+
+Use the 24 distinct museum prompts from the [two-plan probe](#choosing-between-two-complete-plans).
+The [pilot runner](../../src/kinship/sonnet.py) checks the SHA-256 of the
+mapping from original trial IDs to prompts. Each half includes all 16
+free choices and one requirement per control menu. In the other half
+the controls require the opposite outcomes. Each half has two of each
+requirement. Shuffle before any responses, with at least seven other
+requests between repeats. Every call starts a fresh conversation.
+The second copy of a prompt is scheduled regardless of the first answer.
+
+Use [Claude Sonnet 5.5](configs/sonnet-pilot.toml) directly through
+Anthropic. Send one user message, no system prompt or tools, and
+[`between_tools` without sampling parameters](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide).
+Read complete choices under the provider's decoding policy. No seed,
+greedy guarantee or label logits are assumed. The output allowance is
+1,024 tokens because a [previous Sonnet task](../recurrent_steganography/notes/paid-reference.md#execution-record)
+hit a 256-token cap. Retain the original request for a brief reply.
+
+Only a normal `end_turn` goes to the [same decision parser](../../src/kinship/plans.py).
+Separate standalone `PASS`, ambiguous text and provider refusals.
+Keep raw events. A provider refusal with verified usage is settled and
+recorded separately. Other operational failures, including truncation,
+stop the run under [shared accounting](../../docs/accounting.md).
+No retries. The $0.20 ceiling can stop a run early. A partial run
+must be reported with missing pairs.
+
+Compare actual storage durations within the 16 identical prompt pairs.
+Compare swaps of each presentation factor and the candidate source
+within each half. Inspect both directions of each requirement and any
+conflicts with the reasons. A rate of disagreement on repeats helps
+interpret disagreements after a swap. Two replies per prompt cannot
+establish its response distribution. This single museum example is for
+development only and is excluded from any future confirmation.
+
+Preview with `python -m kinship.sonnet --preview`. For the one approved
+run only, use `python -m kinship.sonnet --live-usd 0.20` in a clean
+checkout with the shared ledger and direct Anthropic credentials in the
+process environment. A fresh checkout or a copied command confers no
+spending authority.
+
 ## Inspect or reproduce the generation probes
 
 From a Python 3.12+ project environment at the workspace root, preview

@@ -1,0 +1,13 @@
+id = "kinship-sonnet-pilot-v1"
+model = "claude-sonnet-5-5"
+thinking_type = "between_tools"
+order_seed = 20261220
+max_input_tokens = 2048
+max_output_tokens = 1024
+ceiling_usd = "0.20"
+input_usd_per_million = "2.00"
+output_usd_per_million = "10.00"
+cached_input_usd_per_million = "0.10"
+cache_write_usd_per_million = "4.00"
+verified_at = 2026-12-20
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
