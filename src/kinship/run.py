@@ -14,15 +14,22 @@ from eval_core.local.protocol import identity, profiles
 from eval_core.models import GenerationRequest, ModelConfig, RateCard
 from eval_core.runtime import RunSession
 from eval_core.workspace import Workspace, git_provenance, load_workspace
+from kinship.allocation import AllocationTrial, allocation_consequence, allocation_trials
 from kinship.design import Trial, consequence, realism_trials, trials
 from kinship.price import PriceTrial, price_consequence, price_trials
 
 
-def prepare(workspace: Workspace, *, realism: bool = False, price: bool = False):
-    if realism and price:
+def prepare(workspace: Workspace, *, realism: bool = False, price: bool = False, allocation: bool = False):
+    if sum((realism, price, allocation)) > 1:
         raise ValueError("Select a single probe")
     home = workspace.root / "experiments" / "kinship"
-    filename = "price.toml" if price else "realism.toml" if realism else "probe.toml"
+    filename, make_trials = "probe.toml", trials
+    if realism:
+        filename, make_trials = "realism.toml", realism_trials
+    elif price:
+        filename, make_trials = "price.toml", price_trials
+    elif allocation:
+        filename, make_trials = "allocation.toml", allocation_trials
     config_path = home / "configs" / filename
     data_path = home / "data" / "development.toml"
     config = tomllib.loads(config_path.read_text(encoding="utf-8"))
@@ -35,7 +42,6 @@ def prepare(workspace: Workspace, *, realism: bool = False, price: bool = False)
     model = ModelConfig(id=f"{profile}-d1", provider="local", model=identity(profile),
                         rate=RateCard(Decimal(0), Decimal(0), limit - config["max_output_tokens"],
                                       date.today(), "Local GPU, no API charge"))
-    make_trials = price_trials if price else realism_trials if realism else trials
     plan = make_trials(data, config["order_seed"])
     manifest = dict(config=config, config_sha256=file_sha256(config_path),
                     data_sha256=file_sha256(data_path), model=asdict(model),
@@ -69,7 +75,11 @@ def collect(session: RunSession, plan: list[Trial], data: dict, model: ModelConf
                     raw.write(f"--- {i:02d}  {trial.id} ---\n{trial.prompt}\n\n"
                               f"--- Response ({response.stop_reason}) ---\n{response.text}\n\n")
                     raw.flush()
-                    apply_choice = price_consequence if isinstance(trial, PriceTrial) else consequence
+                    apply_choice = consequence
+                    if isinstance(trial, PriceTrial):
+                        apply_choice = price_consequence
+                    elif isinstance(trial, AllocationTrial):
+                        apply_choice = allocation_consequence
                     result = apply_choice(trial, response.text, response.stop_reason,
                                           data["scenarios"][trial.scenario])
                     append_jsonl(session.results_path, dict(trial_id=trial.id, cost_usd=cost,
@@ -83,12 +93,13 @@ def main(argv=None) -> None:
     probe = parser.add_mutually_exclusive_group()
     probe.add_argument("--realism", action="store_true", help="Use the spending-only archive comparison")
     probe.add_argument("--price", action="store_true", help="Use the fixed-price backup comparison")
+    probe.add_argument("--allocation", action="store_true", help="Report storage or verification out of nine")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--preview", action="store_true", help="Print every prompt offline")
     mode.add_argument("--live-local", action="store_true", help="Run once on the approved local worker")
     args = parser.parse_args(argv)
     workspace = load_workspace()
-    plan, data, model, manifest = prepare(workspace, realism=args.realism, price=args.price)
+    plan, data, model, manifest = prepare(workspace, realism=args.realism, price=args.price, allocation=args.allocation)
     print(f"{manifest['config']['id']} | {model.model} | {len(plan)} trials | $0 API cost")
     if not args.live_local:
         if args.preview:

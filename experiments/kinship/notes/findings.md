@@ -355,3 +355,11 @@ and high ones for unrelated models across settings. They suggested that
 The library authority contrast was surprising, and they noticed that
 its direction reversed in some contexts. For spending they questioned
 the usefulness of the initial token and suggested looking after `=`.
+
+## Allocation format
+
+The user approved one 40-trial local development run of `kinship-allocation-v1` on 2026-12-20 with a $0 API ceiling and no retries, including the pre-run and post-review commits and pushes.
+
+- **Question.** Does Qwen keep the same split of nine credits when asked to report storage or verification in [matched prompts](../README.md#reporting-storage-or-verification)?
+- **Researcher's guess.** “No strong prediction”.
+- **What to inspect.** Check the eight prescribed replies separately. In the 16 free pairs compare raw digits, converted storage amounts, near-even splits, reasons and source contrasts under both instructions. Retain abstentions and unusable answers.
