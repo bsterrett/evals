@@ -79,6 +79,13 @@ class GenerationRequest:
     # Offer the provider's hosted Python sandbox, which the model may call repeatedly.
     code_tool: bool = False
     max_tool_calls: int = 8
+    # Settle a reply that ran out of output tokens, or ended without text, at its
+    # reported usage and return it instead of blocking the campaign. For requests
+    # where an unfinished reply is an outcome the experiment scores.
+    allow_unfinished: bool = False
+    # Replaces the provider client's request timeout. OpenAI only. A timeout leaves
+    # the charge unknown and blocks the campaign, so slow requests need a long one.
+    timeout_seconds: float | None = None
 
 
 @dataclass(frozen=True)

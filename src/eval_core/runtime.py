@@ -299,10 +299,17 @@ class RunSession:
                 stop_details=stop_details,
             )
         if response.operational_error is not None or response.status != "completed":
-            reject_known_charge(
-                response.operational_error
-                or f"Provider response ended with non-completed status {response.status!r}"
+            reported_error = isinstance(response.raw, dict) and response.raw.get("error") is not None
+            scoreable = (
+                request.allow_unfinished
+                and response.status in {"completed", "incomplete"}
+                and not reported_error
             )
+            if not scoreable:
+                reject_known_charge(
+                    response.operational_error
+                    or f"Provider response ended with non-completed status {response.status!r}"
+                )
         if reservation is not None:
             try:
                 self.budget().settle(reservation, actual_cost, call_meta)

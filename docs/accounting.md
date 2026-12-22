@@ -1,7 +1,7 @@
 # Concurrent shared accounting
 
 `workspace.toml` is the source of truth for the campaign ceiling, pricing freshness,
-and ledger location. The current ceiling remains $50. Every experiment in this
+and ledger location. Every experiment in this
 workspace must use `artifacts/budget-ledger.sqlite3` and the shared settings. This is
 local-machine accounting; the SQLite file is not intended for network filesystems
 or multiple machines.
@@ -33,6 +33,29 @@ one container session at the rate card's `container_session_usd`. It settles the
 reported tokens plus that session charge. Usage above the bound blocks the campaign,
 as for any request. OpenAI's reported usage has not been checked against billing for
 tool loops.
+
+Two request options keep an ordinary outcome from blocking the campaign, which would
+also stop every other run that shares the ledger. Both are off unless a request sets
+them.
+
+- `allow_unfinished` settles a reply that ran out of output tokens, or ended without
+  text, at its reported usage and returns it for the experiment to score. Without it
+  such a reply is settled and the campaign is blocked. A reply with an error object
+  or a `failed` status blocks the campaign either way.
+- `timeout_seconds` replaces the OpenAI client's 90-second timeout, or the 600 seconds
+  used with the code tool. A request that times out has an unknown charge and blocks
+  the campaign, so a request that may reason for minutes needs a longer limit.
+
+A provider's own spend limit blocks the campaign too. On 2026-12-21 OpenAI refused a
+request with HTTP 429 because the project had reached its enforced spend limit, and
+the ledger recorded the reservation as uncertain. Until the user raises that limit,
+every further OpenAI request is refused and would block the ledger again after a
+reconciliation.
+
+The ceiling in `workspace.toml` on the `claude/tool-assisted-perception` branch is the
+value the shared ledger already holds. It was raised on the `codex/visual-hanoi`
+branch, whose copy of this page records the allocations. A checkout with any other
+value cannot open the ledger.
 
 Opening the ledger never treats another client's pending request as abandoned. If a
 process crashes, its reservation persists and continues to consume budget. After

@@ -80,7 +80,7 @@ class OpenAIProvider(Provider):
                 "store": False,
             }
         )
-        client = self.client
+        timeout = request.timeout_seconds
         if request.code_tool:
             args.update(
                 {
@@ -90,7 +90,8 @@ class OpenAIProvider(Provider):
                 }
             )
             # A tool loop can outlast the default timeout, and a timeout blocks the ledger.
-            client = self.client.with_options(timeout=600.0)
+            timeout = timeout or 600.0
+        client = self.client.with_options(timeout=timeout) if timeout else self.client
         try:
             response = client.responses.create(**args)
         except Exception as exc:

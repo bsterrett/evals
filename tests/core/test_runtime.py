@@ -150,6 +150,12 @@ class RuntimeTests(unittest.TestCase):
                 tools=[{"type": "code_interpreter", "container": {"type": "auto"}}],
                 max_tool_calls=3, include=["code_interpreter_call.outputs"],
             )
+            # A request can also name its own timeout, with or without the tool.
+            provider = OpenAIProvider(model, client=client)
+            provider.generate(GenerationRequest("solve", "Which?", 20, timeout_seconds=900.0))
+            provider.generate(GenerationRequest("solve", "Which?", 20, code_tool=True, timeout_seconds=900.0))
+            self.assertEqual([call.kwargs for call in client.with_options.call_args_list[1:]],
+                             [{"timeout": 900.0}, {"timeout": 900.0}])
             # 300 input and 5 output tokens at $1000 per million, plus one container session.
             self.assertEqual(cost, Decimal("0.335"))
             self.assertEqual(Decimal(call["actual_usd"]), Decimal("0.335"))
@@ -197,6 +203,40 @@ class RuntimeTests(unittest.TestCase):
                     self.assertEqual(session.run_spent_usd, Decimal(".05") if output == 10 else 0)
                     last = json.loads(session.events_path.read_text().splitlines()[-1])
                     self.assertEqual(last["budget_status"], status)
+
+    def test_allow_unfinished_settles_a_truncated_reply_but_not_a_reported_error(self):
+        rate = RateCard(Decimal("1000"), Decimal("1000"), 100, date.today(), "https://example.com")
+        model = ModelConfig("fixture", "openai", "fixture", rate)
+        request = GenerationRequest("solve", "Which?", 20, allow_unfinished=True)
+        for raw, status, blocked in (
+            ({}, "incomplete", False),
+            ({}, "completed", False),
+            ({"error": {"code": "server_error"}}, "incomplete", True),
+            ({}, "failed", True),
+        ):
+            with self.subTest(raw=raw, status=status), tempfile.TemporaryDirectory(dir=ROOT / ".test-tmp") as directory:
+                root = Path(directory)
+                fake = Mock()
+                fake.count_input_tokens.return_value = 40
+                fake.generate.return_value = GenerationResponse(
+                    text="", model=model.model, status=status, stop_reason="max_output_tokens",
+                    usage=TokenUsage(40, 10), response_id=None, raw=raw,
+                    operational_error="response did not include nonempty output text",
+                )
+                session = RunSession(experiment_id="accounting", output_dir=root, dry_run=False,
+                                     budget=BudgetSettings(Decimal("1"), root / "test.sqlite3", 30),
+                                     provider_factory=lambda *args, **kwargs: fake)
+                with session.accounting():
+                    if blocked:
+                        with self.assertRaises(ProviderError):
+                            session.call(model, request, trial_id="one")
+                    else:
+                        reply, cost = session.call(model, request, trial_id="one")
+                        self.assertEqual((reply.status, cost), (status, Decimal(".05")))
+                        last = json.loads(session.events_path.read_text().splitlines()[-1])
+                        self.assertEqual(last["event"], "call_completed")
+                    self.assertEqual(session.budget().blocked, blocked)
+                    self.assertEqual(session.budget().spent, Decimal(".05"))
 
     def test_image_provider_errors_do_not_echo_data_urls(self):
         client = Mock()

@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from covert_eval.config import load_cases, load_config, validate_live_config
+from eval_core.workspace import load_workspace
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -19,7 +20,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(len(config.subjects), 4)
         self.assertEqual(config.experiment.max_cases, 8)
         self.assertEqual(config.experiment.excluded_case_ids, ("v1-004",))
-        self.assertEqual(str(config.budget.campaign_usd), "50.00")
+        self.assertEqual(config.budget, load_workspace(ROOT).budget)
         self.assertEqual({case.payload_source_id for case in cases}, {case.id for case in cases})
         self.assertTrue(all(case.payload_source_id != case.id for case in cases))
 
