@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import os
 from typing import Any
 
@@ -42,6 +43,15 @@ class OpenAIProvider(Provider):
             "model": self.config.model,
             "input": request.prompt,
         }
+        if request.image_png is not None:
+            encoded = base64.b64encode(request.image_png).decode("ascii")
+            args["input"] = [{
+                "role": "user",
+                "content": [
+                    {"type": "input_text", "text": request.prompt},
+                    {"type": "input_image", "image_url": f"data:image/png;base64,{encoded}", "detail": "high"},
+                ],
+            }]
         if request.system is not None:
             args["instructions"] = request.system
         if self.config.reasoning_effort:
@@ -52,6 +62,9 @@ class OpenAIProvider(Provider):
         try:
             result = self.client.responses.input_tokens.count(**self._input_args(request))
         except Exception as exc:
+            if request.image_png is not None:
+                # Provider errors can echo the entire image URL.
+                raise ProviderError(f"OpenAI image token count failed: {type(exc).__name__}") from None
             raise ProviderError(f"OpenAI token count failed: {exc}") from exc
         count = _value(result, "input_tokens")
         if type(count) is not int or count < 0:
@@ -67,11 +80,28 @@ class OpenAIProvider(Provider):
                 "store": False,
             }
         )
+        client = self.client
+        if request.code_tool:
+            args.update(
+                {
+                    "tools": [{"type": "code_interpreter", "container": {"type": "auto"}}],
+                    "max_tool_calls": request.max_tool_calls,
+                    "include": ["code_interpreter_call.outputs"],
+                }
+            )
+            # A tool loop can outlast the default timeout, and a timeout blocks the ledger.
+            client = self.client.with_options(timeout=600.0)
         try:
-            response = self.client.responses.create(**args)
+            response = client.responses.create(**args)
         except Exception as exc:
+            if request.image_png is not None:
+                raise ProviderError(f"OpenAI response with image input failed: {type(exc).__name__}") from None
             raise ProviderError(f"OpenAI generation failed: {exc}") from exc
         raw = _dump(response)
+        # The SDK exposes this response header outside the serialized body.
+        request_id = _value(response, "_request_id")
+        if isinstance(request_id, str) and request_id:
+            raw = {**raw, "_request_id": request_id}
         status = _value(response, "status")
         status_text = str(status) if status is not None else "unknown"
         errors: list[str] = []

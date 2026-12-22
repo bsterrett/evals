@@ -81,6 +81,13 @@ class RunSession:
         *,
         trial_id: str,
     ) -> tuple[GenerationResponse, Decimal]:
+        if request.image_png is not None and model.provider != "openai":
+            raise ProviderError(f"Provider {model.provider!r} does not support PNG input")
+        if request.code_tool:
+            if model.provider != "openai":
+                raise ProviderError(f"Provider {model.provider!r} does not support the code tool")
+            if model.rate.container_session_usd is None:
+                raise ValueError(f"Pricing for {model.id} has no container session rate")
         if not self.dry_run:
             age = (date.today() - model.rate.verified_at).days
             if not 0 <= age <= self.budget_settings.pricing_max_age_days:
@@ -92,7 +99,16 @@ class RunSession:
                 f"{model.id} {request.stage} input has {input_tokens} tokens, over configured limit "
                 f"{model.rate.max_input_tokens}"
             )
-        reserved_cost = model.rate.reserve_cost(input_tokens, request.max_output_tokens)
+        reserve_tokens = input_tokens
+        container_cost = Decimal()
+        if request.code_tool:
+            # Each turn of a tool loop re-reads its context, so the first-turn count
+            # understates usage. Reserve the configured bound for the whole request.
+            reserve_tokens = model.rate.max_input_tokens
+            container_cost = model.rate.container_session_usd
+        reserved_cost = (
+            model.rate.reserve_cost(reserve_tokens, request.max_output_tokens) + container_cost
+        )
         call_meta = {
             "run_id": self.run_id,
             "experiment_id": self.experiment_id,
@@ -105,6 +121,11 @@ class RunSession:
             "thinking_type": model.thinking_type,
             "prompt_sha256": hashlib.sha256(request.prompt.encode("utf-8")).hexdigest(),
         }
+        if request.image_png is not None:
+            call_meta["image_sha256"] = hashlib.sha256(request.image_png).hexdigest()
+        if request.code_tool:
+            call_meta["code_tool"] = True
+            call_meta["container_usd"] = str(container_cost)
         if request.system is not None:
             call_meta["system_sha256"] = hashlib.sha256(request.system.encode("utf-8")).hexdigest()
         reservation: Reservation | None = None
@@ -186,7 +207,7 @@ class RunSession:
             )
             raise ProviderError(reason)
 
-        actual_cost = model.rate.actual_cost(response.usage)
+        actual_cost = model.rate.actual_cost(response.usage) + container_cost
         if response.model != model.model:
             reason = (
                 f"Requested fixed model {model.model!r}, but provider reported {response.model!r}"
@@ -212,8 +233,15 @@ class RunSession:
             raise ProviderError(reason)
 
         def reject_known_charge(reason: str) -> None:
+            status = "dry_run"
             if reservation is not None:
                 self.budget().settle_and_block(reservation, actual_cost, call_meta, reason)
+                # The ledger treats any over-reservation as uncertain instead of settled.
+                if actual_cost <= reservation.amount:
+                    self.run_spent_usd += actual_cost
+                    status = "settled_blocked"
+                else:
+                    status = "uncertain"
             append_jsonl(
                 self.events_path,
                 {
@@ -225,7 +253,7 @@ class RunSession:
                     "usage": asdict(response.usage),
                     "actual_usd": actual_cost if not self.dry_run else Decimal(),
                     "simulated_actual_usd": actual_cost if self.dry_run else None,
-                    "budget_status": "settled_blocked" if reservation is not None else "dry_run",
+                    "budget_status": status,
                 },
             )
             raise ProviderError(reason)

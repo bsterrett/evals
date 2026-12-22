@@ -52,6 +52,17 @@ class ProviderFixtureTests(unittest.TestCase):
         self.assertEqual(result.raw["id"], "resp-test")
         self.assertIsNotNone(result.operational_error)
 
+    def test_openai_records_request_id_if_sdk_exposes_it(self) -> None:
+        response = SimpleNamespace(
+            id="response-test", _request_id="request-test",
+            model=self.openai_config.model, output_text="test", status="completed",
+            usage=dict(input_tokens=10, output_tokens=5), model_dump=lambda **kwargs: {"id": "response-test"},
+        )
+        client = SimpleNamespace(responses=_CreateEndpoint(response))
+        result = OpenAIProvider(self.openai_config, client=client).generate(self.request)
+        self.assertEqual(result.response_id, "response-test")
+        self.assertEqual(result.raw["_request_id"], "request-test")
+
     def test_anthropic_missing_required_usage_is_rejected_not_zero(self) -> None:
         response = {
             "id": "msg-test",

@@ -25,6 +25,15 @@ without consuming the API budget. Wall time and GPU memory are recorded separate
 in local provider responses. A zero-dollar reservation still observes a blocked
 campaign ledger.
 
+A request that offers the hosted code tool (`code_tool` on the request) runs a loop
+in which the model re-reads its context on every turn, so the tokens counted before
+sending understate its usage. Such a request reserves the model's configured
+`max_input_tokens` as a bound on input for the whole loop, plus the output limit and
+one container session at the rate card's `container_session_usd`. It settles the
+reported tokens plus that session charge. Usage above the bound blocks the campaign,
+as for any request. OpenAI's reported usage has not been checked against billing for
+tool loops.
+
 Opening the ledger never treats another client's pending request as abandoned. If a
 process crashes, its reservation persists and continues to consume budget. After
 verifying that the request is no longer in flight, mark only that reservation

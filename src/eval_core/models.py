@@ -16,6 +16,8 @@ class RateCard:
     source: str
     cached_input_usd_per_million: Decimal | None = None
     cache_write_usd_per_million: Decimal | None = None
+    # Charge for one hosted container session, needed for requests with `code_tool`.
+    container_session_usd: Decimal | None = None
 
     def highest_input_rate(self) -> Decimal:
         return max(
@@ -73,6 +75,10 @@ class GenerationRequest:
     metadata: dict[str, Any] = field(default_factory=dict)
     # Optional system-level instructions (OpenAI `instructions`, Anthropic `system`).
     system: str | None = None
+    image_png: bytes | None = field(default=None, repr=False)
+    # Offer the provider's hosted Python sandbox, which the model may call repeatedly.
+    code_tool: bool = False
+    max_tool_calls: int = 8
 
 
 @dataclass(frozen=True)
