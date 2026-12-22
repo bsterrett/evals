@@ -1,0 +1,12 @@
+schema_version = 1
+id = "tool_assisted_perception"
+title = "Tool-assisted perception"
+status = "exploratory"
+package = "tool_assisted_perception"
+command = "python -m tool_assisted_perception.pointing_probe"
+source = "../../src/tool_assisted_perception"
+tests = "../../tests/experiments/tool_assisted_perception"
+configs = "configs"
+data = "data"
+protocols = "protocols"
+notes = "notes"

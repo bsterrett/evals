@@ -755,4 +755,5 @@ not fit the $3 probe cap. The user wrote:
 Application: the first probe's ceiling is $10 in place of the $3 in
 [AGENTS.md](../AGENTS.md#work-with-the-user). Later runs in this experiment have no
 fixed cap. Each still names its own ceiling in its one approval and still goes
-through the shared ledger.
+through the shared ledger. On 2026-12-21 the user approved the first probe's run with
+a $15 ceiling.

@@ -1,0 +1,25 @@
+id = "pointing-probe-v1"
+images = "pointing-dev-v1"
+models = ["gpt-6.3-astra", "gpt-6.2-astra"]
+effort = "medium"
+max_output_tokens = 16000
+max_tool_calls = 8
+# A request that times out leaves its charge unknown and blocks the shared ledger.
+timeout_seconds = 900
+budget_usd = "15.00"
+
+# Standard, short context, 30-minute cache writes. USD per million tokens.
+# https://developers.openai.com/api/docs/models/gpt-6.3-astra
+# https://developers.openai.com/api/docs/models/gpt-6.2-astra
+# Container: 1 GB, one 20-minute session. https://developers.openai.com/api/docs/pricing
+[pricing]
+verified_at = 2026-12-21
+source = "https://developers.openai.com/api/docs/pricing"
+input = "8"
+cached = "0.40"
+cache_write = "10"
+output = "40"
+container_session = "0.03"
+# For a request with the code tool this bounds input summed over every turn of the
+# loop, and is what the request reserves. A request above it blocks the campaign.
+max_input_tokens = 150000

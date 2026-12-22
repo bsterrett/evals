@@ -1,0 +1,97 @@
+{
+  "generator": "tool_assisted_perception.pointing.development_scenes",
+  "id": "pointing-dev-v1",
+  "pillow": "13.0.0",
+  "scenes": [
+    {
+      "center_x": 153.55655598012132,
+      "center_y": 551.6830285111218,
+      "crossing": 87.74494142714899,
+      "id": "dev01a",
+      "pair": "dev01",
+      "reference_crossing": 87.816,
+      "sha256": "ae4bded867cf6798e173ba793b3e6df1ed6849e537eee0ead092f07217057482"
+    },
+    {
+      "center_x": 153.55655598012132,
+      "center_y": 472.31697148887815,
+      "crossing": 12.255058572851013,
+      "id": "dev01b",
+      "pair": "dev01",
+      "reference_crossing": 12.184,
+      "sha256": "eae9b3535ed64008a1c77e58ad33fbe36cebb8f04031b52e60245aaa90a7c367"
+    },
+    {
+      "center_x": 214.4210736522686,
+      "center_y": 337.4309773515205,
+      "crossing": 19.166919117918667,
+      "id": "dev02a",
+      "pair": "dev02",
+      "reference_crossing": 19.125,
+      "sha256": "20adbad7dafd8438ec161db32fcb523ad04965363aed6910faeff25ea3a59e06"
+    },
+    {
+      "center_x": 214.4210736522686,
+      "center_y": 686.5690226484795,
+      "crossing": 80.83308088208133,
+      "id": "dev02b",
+      "pair": "dev02",
+      "reference_crossing": 80.875,
+      "sha256": "399db9883785d0e27ced3d880436724150b41b6b35e846d718aacb33b122e8b6"
+    },
+    {
+      "center_x": 190.53131396520632,
+      "center_y": 378.31308058665206,
+      "crossing": 72.53740119517799,
+      "id": "dev03a",
+      "pair": "dev03",
+      "reference_crossing": 72.588,
+      "sha256": "139819cf83dea8dd3d9108771d72bf7d0d8b69ce6538301367533880309db0b2"
+    },
+    {
+      "center_x": 190.53131396520632,
+      "center_y": 645.6869194133479,
+      "crossing": 27.462598804822008,
+      "id": "dev03b",
+      "pair": "dev03",
+      "reference_crossing": 27.412,
+      "sha256": "5dc2cd49bf16b0211cede3746b2fede691af6dc631eae4b87e73c35cde63f20f"
+    },
+    {
+      "center_x": 157.47247978654676,
+      "center_y": 687.5341629933488,
+      "crossing": 63.61182618347709,
+      "id": "dev04a",
+      "pair": "dev04",
+      "reference_crossing": 63.644,
+      "sha256": "5af11e49a7b795e3a257f3c88f77858754949343d5ace09a5f2bbcaa0ad0d4d0"
+    },
+    {
+      "center_x": 157.47247978654676,
+      "center_y": 336.4658370066512,
+      "crossing": 36.38817381652291,
+      "id": "dev04b",
+      "pair": "dev04",
+      "reference_crossing": 36.356,
+      "sha256": "baae8420f7f042b002710060f529b454e2c040881d3ab44eee8b316f07a522d1"
+    },
+    {
+      "center_x": 295.6956989747848,
+      "center_y": 267.8918106046927,
+      "crossing": 55.181497553199826,
+      "id": "dev05a",
+      "pair": "dev05",
+      "reference_crossing": 55.151,
+      "sha256": "bedd6e1c5ab1f8657189aa8e34c2e105490a31e13580cd91ec7f6336d5739217"
+    },
+    {
+      "center_x": 295.6956989747848,
+      "center_y": 756.1081893953074,
+      "crossing": 44.818502446800174,
+      "id": "dev05b",
+      "pair": "dev05",
+      "reference_crossing": 44.849,
+      "sha256": "a0485874a1901c9dcf0b69dfa4c1232ef9b1430258c64a5c4c72e5d1d0d46eb2"
+    }
+  ]
+}

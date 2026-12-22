@@ -2,8 +2,9 @@
 
 Scope: when GPT-6.3 Astra appears to see what GPT-6.2 Astra cannot, how much comes from
 interpreting the same images better, how much from choosing better images to look at,
-and how much from computing on them with code. Planned and exploratory. One smoke
-check has run. No probe has run, and the first probe is not chosen.
+and how much from computing on them with code. Exploratory. One smoke check has run.
+The first probe, the pointing target with and without code, is built and has not
+run. Its three lines are in the [findings note](notes/findings.md).
 
 Work here is Claude Fable 5.2's (Claude Code) unless listed below. The
 [design review](notes/design-review.md) records how the design got here: the critique
@@ -28,6 +29,7 @@ User contributions:
   so that difficulty can be varied.
 - The choice to run this separately from visual Tower of Hanoi, and the
   [budget](#budget).
+- The first probe: pointing with and without code, chosen over starting with video.
 - Seeking a second reviewer and relaying its two reviews.
 
 ## Question
@@ -281,15 +283,36 @@ outcome. Recognizing when its own seeing is not enough may be one of the things 
 
 | Task | Track | Graded setting | What makes it hard without tools |
 | --- | --- | --- | --- |
-| Pointing target | Still | Angle between the true target and the nearest wrong one | Extending a short line by eye |
+| Pointing target | Still | None in the first version: the answer is a number, so each trial gives an error in degrees | Extending a short line by eye |
 | Shell game | Video | Number of swaps, frames per swap, share of the clip with nothing happening | Seeing every swap within a frame budget |
 | Rotation direction | Video | Perspective strength | A size or speed difference of a few percent |
 | Keypad taps | Video, later | Viewing angle, tap speed, keypad size | Mapping a fingertip onto unlabeled keys |
 
-**Pointing target.** An arrow or rod whose shaft stops well short of several targets
-on one plane. This is a still version of the gaze demonstration. A model can judge by
-eye, measure the shaft's angle in code, or draw the extended line and look again. The
-first probe varies the angle only. Shaft length, resolution and clutter stay fixed.
+**Pointing target.** An arrow whose shaft stops well short of what it points at. This
+is a still version of the gaze demonstration. A model can judge by eye, measure the
+shaft's angle in code, or draw the extended line and look again.
+
+The version built for the first probe
+([generator](../../src/tool_assisted_perception/pointing.py),
+[images](data/pointing-dev-v1/)) is a 1024 × 1024 image with a blue arrow 160 pixels
+long on the left and a vertical ruler on the right, numbered 0 to 100 at 8 pixels per
+unit. The model reports the number at which the shaft's line crosses the ruler. In
+the ten development images the arrow's tip is 607 to 730 pixels from the ruler, so
+the line must be extended about four times the arrow's length, and one ruler unit is
+0.53 to 0.64 of a degree at the arrow. Shaft length, resolution and clutter are
+fixed.
+
+The earlier plan was several lettered targets with the angle between them as a graded
+setting. A numeric answer replaced it for the probe for two reasons. Ten images at
+five angles would give two right-or-wrong answers per angle in each cell, too few to
+place a threshold, while a numeric answer gives an error in degrees from every trial.
+Targets closer than about four degrees also crowd their labels at this image size.
+The lettered version remains the closer match to "which object is being pointed at",
+and the errors measured here can set its angles.
+
+A reference solver recovers each answer from the PNG alone, to within 0.08 units on
+all ten development images. The small differences come from how the image library
+fills the arrow's edges, so an answer is known to about a tenth of a unit.
 
 **Shell game.** The video track needs a task where the choice of frames matters. A
 clip with long idle stretches and short bursts of fast swaps has that property: at a
@@ -319,11 +342,12 @@ an angle. This is the closest to the PIN demonstration. Scenes are synthetic onl
 
 This order is the agent's proposal. Each step is a probe with its own approval.
 
-1. **Pointing target, with and without code, both models.** Ready now: the shared core
-   supports image input and the code tool, and the smoke check passed. About 10
-   development images, 40 trials. With 10 images a single changed answer moves a
-   condition by 10 points, so this can show a promising difference or a broken task
-   and cannot size an effect.
+1. **Pointing target, with and without code, both models.** Built
+   ([runner](../../src/tool_assisted_perception/pointing_probe.py),
+   [config](configs/pointing-probe-v1.toml)), not run. Ten development images, which
+   are five scenes and their mirrors, and 40 trials. Both models at medium reasoning
+   effort. In the code condition the prompt offers the tool and does not require it.
+   Ten images can show a large difference or a broken task and cannot size an effect.
 2. **Build the video tools.** A generator, a frame server for the common reader and
    for `video_read` in client mode, and a replay runner. Three things need a smoke
    check first: a function tool returning images to Astra 6.2, the `video_read` client
@@ -341,9 +365,9 @@ demonstrations. It cannot start today because its tools do not exist yet.
 
 ## Open decisions
 
-- The first probe.
 - The prediction. "Tool use" now covers acquiring, computing and native video
-  handling, and the user has not said which is expected to carry the advantage.
+  handling, and the user has not said which is expected to carry the advantage. The
+  first probe tests computing only.
 - The accuracy that defines a threshold, and how large a difference would matter. In
   visual Hanoi the user treated 20 percentage points as meaningful.
 - The generator. The user says Blender and ffmpeg are installed on this system. They
@@ -356,13 +380,47 @@ demonstrations. It cannot start today because its tools do not exist yet.
 ## Budget
 
 The user set $10 for the first probe and no fixed cap for the rest
-([policy](../../docs/user-policy.md#budget-for-tool-assisted-perception)). The
-campaign ceiling in the shared ledger has not been raised for this experiment. It is
+([policy](../../docs/user-policy.md#budget-for-tool-assisted-perception)), then
+approved the probe's run with a $15 ceiling. The campaign ceiling in the shared ledger has not been raised for this experiment. It is
 pinned by the visual Hanoi worktree until that study's last session on 2026-12-22,
-and the ledger had about $208 unspent on 2026-12-21.
+and this branch's `workspace.toml` carries the same value so that it can open the
+ledger. On 2026-12-21 the ledger had about $207 unspent, and the Hanoi study could
+still need at most $66 of that.
+
+The shared ledger stops every run that uses it when one request's charge is unknown,
+which a timeout or a failed request causes. The probe's requests therefore carry a
+15-minute timeout, and a reply that runs out of output tokens is scored as no answer
+instead of blocking ([accounting](../../docs/accounting.md)). A network failure can
+still block the ledger. The probe starts only when no Hanoi session has a request in
+flight.
+
+The ledger blocked on 2026-12-21 at 21:14 Pacific, before the probe had sent anything.
+OpenAI refused a visual Hanoi request with HTTP 429 because the project had reached
+its enforced spend limit, and the ledger recorded that request's $0.17 reservation as
+uncertain. The probe uses the same project. It cannot run until the user raises that
+limit and reviews the bill, and the ledger is then reconciled.
+
+## Reproduce or inspect
+
+The image library comes with an extra, and a linked worktree must point its
+`artifacts` at the primary worktree's before any command opens the ledger
+([accounting](../../docs/accounting.md)).
+
+```powershell
+uv sync --extra providers --extra tool-assisted-perception
+uv run python -m unittest discover -s tests/experiments/tool_assisted_perception -t .
+uv run python -m tool_assisted_perception.pointing_probe
+uv run python -m tool_assisted_perception.pointing_probe --dry-run
+```
+
+The first probe command prints the plan and the second walks every trial offline
+with a stand-in that reads the answer key. Both were exercised on 2026-12-21, as were
+the tests. `--make-images` rewrites the development images, and `--live
+--confirm-live-spend --max-spend-usd 15.00` runs the probe from a clean, committed
+checkout. The live command has not been run.
 
 ## Next useful step
 
-The user chooses the first probe and restates the prediction. The probe then needs
-its three lines in `notes/findings.md`, a review of the prompts and budget rule, and
-one approval.
+The user gives a guess for the first probe, raises the OpenAI project's spend limit
+and reviews the bill so that the ledger can be reconciled. The probe then runs. After
+the run the user reads its transcripts before any analysis.
