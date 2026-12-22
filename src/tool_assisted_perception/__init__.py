@@ -1,0 +1,1 @@
+"""Tool-assisted perception experiment."""

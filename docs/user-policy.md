@@ -738,3 +738,21 @@ Application, as Claude Opus 5.5's (Claude Code) reading: experiments on pain or
 other negative emotional states, and hostile setups in other experiments, follow the
 [guidance](model-distress-conduct.md) from the design stage on. Before it was
 accepted, no such experiment ran.
+
+## Budget for tool-assisted perception
+
+Scope: the [`tool_assisted_perception`](../experiments/tool_assisted_perception/README.md)
+experiment. Source: the user's message in a Claude Code chat, 2026-12-21,
+America/Los_Angeles; no portable message ID is available.
+
+Claude Fable 5.2 (Claude Code) had said that a first probe with code-tool trials might
+not fit the $3 probe cap. The user wrote:
+
+> Totally fine, assume a budget of $10 for this. The full experiment can use whatever
+> budget it needs, don't worry too much about budgeting at any stage of this
+> experiment.
+
+Application: the first probe's ceiling is $10 in place of the $3 in
+[AGENTS.md](../AGENTS.md#work-with-the-user). Later runs in this experiment have no
+fixed cap. Each still names its own ceiling in its one approval and still goes
+through the shared ledger.
