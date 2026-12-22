@@ -10,13 +10,15 @@ is recorded in the README.
 ## Probe 1: pointing with and without code
 
 Planned on 2026-12-21. The user approved the run on 2026-12-21 with a $15 ceiling.
-Not run: the shared ledger was blocked that evening by another study's refused
-request ([budget](../README.md#budget)).
+Not yet run.
 
 - **Question.** On a still image, how far off is each Astra when it extends a short
   arrow to a ruler by eye, and how much closer does each get when it is offered the
   code tool?
-- **User's guess.** Not yet given. It is recorded here before the run.
+- **User's guess.** Given on 2026-12-21, before the run, by choosing among four
+  offered answers: when the code tool is offered, both models gain about equally. The
+  other answers were that 6.3 gains more, that 6.2 gains more, and that neither gains
+  much. The user gave no guess for how far off the models are by eye, and no reason.
 - **What will be looked at.** Each trial's error in ruler units and in degrees, and
   the median for each model with and without code. Whether each model used the tool
   when it was offered, and what its code did: measured the arrow, or drew the line

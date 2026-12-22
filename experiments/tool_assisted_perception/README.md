@@ -397,8 +397,9 @@ flight.
 The ledger blocked on 2026-12-21 at 21:14 Pacific, before the probe had sent anything.
 OpenAI refused a visual Hanoi request with HTTP 429 because the project had reached
 its enforced spend limit, and the ledger recorded that request's $0.17 reservation as
-uncertain. The probe uses the same project. It cannot run until the user raises that
-limit and reviews the bill, and the ledger is then reconciled.
+uncertain. The probe uses the same project. The user raised the limit and confirmed
+from OpenAI's usage page that the refused request cost nothing, and the ledger was
+reconciled at $0.00 that night.
 
 ## Reproduce or inspect
 
@@ -421,6 +422,6 @@ checkout. The live command has not been run.
 
 ## Next useful step
 
-The user gives a guess for the first probe, raises the OpenAI project's spend limit
-and reviews the bill so that the ledger can be reconciled. The probe then runs. After
-the run the user reads its transcripts before any analysis.
+The first probe runs. The user's guess is in the
+[findings note](notes/findings.md#probe-1-pointing-with-and-without-code). After the
+run the user reads its transcripts before any analysis.
