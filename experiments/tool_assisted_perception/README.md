@@ -2,9 +2,10 @@
 
 Scope: when GPT-6.3 Astra appears to see what GPT-6.2 Astra cannot, how much comes from
 interpreting the same images better, how much from choosing better images to look at,
-and how much from computing on them with code. Exploratory. One smoke check has run.
-The first probe, the pointing target with and without code, is built and has not
-run. Its three lines are in the [findings note](notes/findings.md).
+and how much from computing on them with code. Exploratory. One smoke check and one
+probe have run. The probe found the pointing target, as built, too easy to test
+anything: both models answer it without tools to about a pixel
+([findings](notes/findings.md)).
 
 Work here is Claude Fable 5.2's (Claude Code) unless listed below. The
 [design review](notes/design-review.md) records how the design got here: the critique
@@ -30,6 +31,8 @@ User contributions:
 - The choice to run this separately from visual Tower of Hanoi, and the
   [budget](#budget).
 - The first probe: pointing with and without code, chosen over starting with video.
+- The reading of that probe, before the agent's analysis: "I think this is too easy a
+  test to be meaningful."
 - Seeking a second reviewer and relaying its two reviews.
 
 ## Question
@@ -314,6 +317,12 @@ A reference solver recovers each answer from the PNG alone, to within 0.08 units
 all ten development images. The small differences come from how the image library
 fills the arrow's edges, so an answer is known to about a tenth of a unit.
 
+This version is not hard without tools. In the
+[first probe](notes/findings.md#probe-1-pointing-with-and-without-code) both models
+answered every image by eye to within a fifth of a unit. The table's last column
+states what the task was meant to make hard, and for this version it did not hold.
+Whether to harden the pointing target or replace it is undecided.
+
 **Shell game.** The video track needs a task where the choice of frames matters. A
 clip with long idle stretches and short bursts of fast swaps has that property: at a
 fixed budget, evenly spaced frames miss swaps and well-chosen frames do not. Every
@@ -340,14 +349,18 @@ an angle. This is the closest to the PIN demonstration. Scenes are synthetic onl
 
 ## Order of work
 
-This order is the agent's proposal. Each step is a probe with its own approval.
+This order is the agent's proposal. Each step is a probe with its own approval. It
+was written before the first probe ran. That probe's result reopens it, and the user
+has not yet chosen the next test.
 
-1. **Pointing target, with and without code, both models.** Built
+1. **Pointing target, with and without code, both models.** Run on 2026-12-21
    ([runner](../../src/tool_assisted_perception/pointing_probe.py),
-   [config](configs/pointing-probe-v1.toml)), not run. Ten development images, which
-   are five scenes and their mirrors, and 40 trials. Both models at medium reasoning
-   effort. In the code condition the prompt offers the tool and does not require it.
-   Ten images can show a large difference or a broken task and cannot size an effect.
+   [config](configs/pointing-probe-v1.toml),
+   [result](notes/findings.md#probe-1-pointing-with-and-without-code)). Ten
+   development images, which are five scenes and their mirrors, and 40 trials. Both
+   models at medium reasoning effort. In the code condition the prompt offers the tool
+   and does not require it. The task proved too easy: without code, no answer from
+   either model was more than 0.2 units from the truth.
 2. **Build the video tools.** A generator, a frame server for the common reader and
    for `video_read` in client mode, and a replay runner. Three things need a smoke
    check first: a function tool returning images to Astra 6.2, the `video_read` client
@@ -365,9 +378,12 @@ demonstrations. It cannot start today because its tools do not exist yet.
 
 ## Open decisions
 
+- What to test next, now that the first probe found the pointing target too easy. The
+  user decides.
 - The prediction. "Tool use" now covers acquiring, computing and native video
   handling, and the user has not said which is expected to carry the advantage. The
-  first probe tests computing only.
+  first probe was meant to test computing and could not, because neither model had an
+  error for code to remove.
 - The accuracy that defines a threshold, and how large a difference would matter. In
   visual Hanoi the user treated 20 percentage points as meaningful.
 - The generator. The user says Blender and ffmpeg are installed on this system. They
@@ -418,10 +434,11 @@ The first probe command prints the plan and the second walks every trial offline
 with a stand-in that reads the answer key. Both were exercised on 2026-12-21, as were
 the tests. `--make-images` rewrites the development images, and `--live
 --confirm-live-spend --max-spend-usd 15.00` runs the probe from a clean, committed
-checkout. The live command has not been run.
+checkout. The live command ran once, on 2026-12-21. A new run sends new requests and
+may not return the same answers.
 
 ## Next useful step
 
-The first probe runs. The user's guess is in the
-[findings note](notes/findings.md#probe-1-pointing-with-and-without-code). After the
-run the user reads its transcripts before any analysis.
+The user chooses what to test next. The first probe leaves two things open: what kind
+of image, if any, is hard for these models to read without tools, and whether the
+pointing target should be hardened or replaced.
