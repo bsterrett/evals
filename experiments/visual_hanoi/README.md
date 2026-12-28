@@ -12,8 +12,10 @@ instructions with GPT-6 subagents.
 The [game design](notes/complete-games-proposal.md) incorporates a
 [follow-up timing check](notes/timing.md) on saved first moves. The
 [approved protocol](protocols/complete-games-v1.md) specifies the
-game and check schedules, spending and decision rules. The selected
-100-distinct-start comparison remains separate.
+game and check schedules, spending and decision rules. The
+[observed scores](notes/findings.md#complete-game-counts) and
+[matched comparisons](notes/complete-games-v1.md) cover all four
+sessions. The selected 100-distinct-start comparison remains separate.
 
 Use the existing environment from [offline setup](#inspect-offline).
 Plan with `uv run --no-sync python -m visual_hanoi.games` or add

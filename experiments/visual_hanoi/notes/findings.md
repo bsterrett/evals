@@ -754,7 +754,8 @@ palettes. Astra 6.3 was completely consistent and correct there (320/320).
 Astra 6.2 scored 313/320. Adding the three high-contrast palettes gave
 508/512 and 483/512 respectively. Neither model was then perfect, and
 only 6.3 reached 95%. These are first moves on four layouts per size.
-The limit for solving entire games remains unknown.
+The [complete-game study](#complete-games-across-four-sessions) tests
+the separate question of finishing a game.
 
 The descriptive advantage for 6.3 at three through five disks reversed
 at six and seven. Only 22 of 5,120 replies had positive counts, all on
@@ -784,3 +785,82 @@ the Codex and Claude Fable 5.2 proposals after reviewing the
   “I'm sold that something seems different at the 100-ish minute mark in
   that experiment.” The four scheduled windows test stability without
   assuming any provider change or predicting a particular break time.
+
+### Execution and initial transcript review
+
+Run `20261221T170000Z-visual-complete-games-v1-live-panel` used revision
+`4d3d7b6b78515d96a2413d5eece2411bd27274b4` on December 21–22, 2026
+Pacific. The four sessions finished with 10,158 settled calls costing
+$37.446200, including 896 separate checks. The raw evidence is local
+under `artifacts/runs/visual_hanoi/<run-id>/`. All 1,686 checksums in
+`artifact_checksums.json` verified. The SHA-256 of `events.jsonl` is
+`f36c7e60007812e0065b82fbbe35389964f1461781d6f33afee722ba252174b5`.
+
+The second session started at 20:14 Pacific after its scheduled launch
+failed before the first request. A provider spending limit interrupted
+block 5 at 21:14. The ledger recorded a $0 charge after reconciliation.
+Only the rejected request was reissued, at 22:10. The session finished
+at 23:02. The user authorized the late start and extra time for this
+session only. The event log retains the rejected attempt. See the local
+`window-2-*.json` records and `verified-rejection-approval.json`. This
+session spans a longer interval and contains a break of about 56 minutes.
+
+**User's first reading, December 23.** “They are harder to interpret
+than the previous set. But performance seems to have gone down dramatically.”
+The user requested overall and per-condition solve and optimal solve rates.
+
+**User's reading after seeing the counts, December 27.**
+
+> 6.3 seems to dominate 6.2 overall
+> Solve rates on text are higher than image, which is interesting
+> The only time effect I see that is worth pointing out is that 6.2 seemed better on Monday AM, but I am not sure how significant this is
+
+The user asked whether both models failed on any one three-disk game
+and noted that the failures were in different representations. Asked
+what could make the text or timing patterns misleading, the user replied
+“Nothing comes to mind”.
+
+### Complete-game counts
+
+The [game scores](complete-games-v1-scores.csv) contain one row per
+assigned game per model. Each pair shares a start. The analysis replayed
+the saved attempts using the [registered scoring code](../../../src/visual_hanoi/game_analysis.py)
+and matched `game-analysis.json`. A separate replay from the raw replies
+agreed on all 528 games. In the table each pair of counts gives **solved /
+optimal**. Both use all assigned games in the row as the denominator.
+Solves require legal, correctly formatted moves with zero reported
+reasoning on every first attempt and completion in at most twice the
+minimum moves. Optimal solves use exactly the minimum.
+
+| Input | Disks | Games per model | Astra 6.3 | Astra 6.2 |
+| --- | ---: | ---: | ---: | ---: |
+| Image | 3 | 32 | 31 / 30 | 32 / 32 |
+| Image | 4 | 104 | 77 / 51 | 58 / 39 |
+| Image | 5 | 40 | 1 / 0 | 0 / 0 |
+| Text | 3 | 16 | 16 / 16 | 15 / 13 |
+| Text | 4 | 52 | 45 / 38 | 33 / 19 |
+| Text | 5 | 20 | 2 / 0 | 0 / 0 |
+| All | All | 264 | 172 / 135 | 138 / 103 |
+
+The primary four-disk image gap was 19/104 (18.27 percentage points),
+below the registered 21 net additional solves. Both models passed the
+80% image screen at three disks only. Retrying replies with positive
+reasoning counts changed only 6.3's four-disk text scores, to 47 solves
+and 39 optimal solves. The nine games with positive counts were all
+6.3 text games.
+
+The [detailed results](complete-games-v1.md) show a positive four-disk
+image gap in all four sessions. Most of that gap arose before the largest
+disk could move to C. The repeated first-move checks showed session
+differences on 6.2, without establishing a Monday morning advantage.
+Two exploratory patterns stand out. All 15 three-disk detours occurred
+at the same position, and 6.3's four-disk image solve rate depended
+strongly on which peg held the largest disk at the start.
+
+For a descriptive comparison with the [earlier first moves](ordered-gray-v1.md),
+the 12 repeated images matched on image hash, system and user prompts,
+model ID, effort and output limit across the two logs. With 16 earlier
+and 32 later attempts per image and model, zero-count optimal first moves
+went from 158/192 to 297/384 for 6.3 and from 105/192 to 244/384 for 6.2.
+These selected checks are separate from the games. The earlier study
+did not measure completion.

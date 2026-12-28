@@ -147,8 +147,10 @@ found gains below the target on both Astras. An exploratory prompt gave
 [full joint coverage](../../experiments/visual_hanoi/notes/findings.md#what-the-disagreements-reveal)
 on that panel, with frequent moves of the smallest disk even when another
 disk was optimal. In the [5,120-request comparison](../../experiments/visual_hanoi/notes/ordered-gray-v1.md#disk-choice-and-suppression),
-`fable_05` elicited zero counts on all but 22 requests. Transfer to
-complete games remains open.
+`fable_05` elicited zero counts on all but 22 requests. In the
+[four-session game study](../../experiments/visual_hanoi/notes/complete-games-v1.md#reasoning-and-charges),
+all 352 image games retained zero counts. Nine of 176 text games had
+a positive count, all on 6.3.
 
 For Astra require an explicit zero in
 [`usage.output_tokens_details.reasoning_tokens`](https://developers.openai.com/api/docs/guides/reasoning)
