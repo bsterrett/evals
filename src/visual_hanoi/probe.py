@@ -26,6 +26,7 @@ from .color_count import STUDY as COLOR_COUNT_ID, disk_choices, load_color_count
 from .design import MAX_BUDGET, Trial, inspect_response, load_design, load_rank_design, reasoning_status, request_for
 from .factorial import BUDGET as FACTORIAL_BUDGET, STUDY as FACTORIAL_ID, load_factorial_design
 from .factorial_analysis import analyze as analyze_factorial
+from .one_turn import load_one_turn_design, oracle_solution, score_plan
 from .ordered_gray import BUDGET as ORDERED_BUDGET, STUDY as ORDERED_ID, load_ordered_design
 from .ordered_analysis import analyze as analyze_ordered
 from .rank_repeat import STUDY as REPEAT_ID, load_rank_repeat_design, summarize_repeats
@@ -42,11 +43,14 @@ class Oracle(Provider):
     def generate(self, request: GenerationRequest) -> GenerationResponse:
         if request.stage == "width":
             text = request.metadata["oracle_peg"]
+        elif request.stage == "one-turn":
+            text = oracle_solution(request.metadata["state"])
         else:
             state = request.metadata["state"]
             text = state if request.stage == "read" else optimal_moves(state)[0]
         thinking = 64 if request.stage == "permitted" else 0
-        usage = TokenUsage(self.count_input_tokens(request), 20 + thinking)
+        output = 8 * len(text.splitlines()) if request.stage == "one-turn" else 20 + thinking
+        usage = TokenUsage(self.count_input_tokens(request), output)
         raw = {"oracle": True, "usage": {
             "input_tokens": usage.input_tokens, "output_tokens": usage.output_tokens,
             "total_tokens": usage.input_tokens + usage.output_tokens,
@@ -121,6 +125,15 @@ def play(session: RunSession, trial: Trial, config: dict) -> dict:
             except ProviderRefusal:
                 outcome = "refusal"
                 attempts.append({"state": state, "step": step, "attempt": attempt, "outcome": outcome})
+                break
+            if trial.task == "one-turn":
+                status, count = reasoning_status(reply)
+                if status == "zero":
+                    score = score_plan(state, reply.text)
+                else:
+                    score = {"outcome": "reasoning" if status == "positive" else "unverified"}
+                outcome = score["outcome"]
+                attempts.append(dict(request.metadata, **score, answer=reply.text, reasoning_tokens=count))
                 break
             outcome = inspect_response(trial.task, state, reply)
             attempts.append(dict(request.metadata, outcome=outcome, answer=reply.text,
@@ -222,6 +235,7 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     task = parser.add_mutually_exclusive_group()
+    task.add_argument("--one-turn", action="store_true", help="ask for a whole game in one reply")
     task.add_argument("--ordered-gray", action="store_true", help="test grayscale, brightness order and repeatability")
     task.add_argument("--color-count", action="store_true", help="compare disk colors and disk counts")
     task.add_argument("--rank-repeat", action="store_true", help="repeat the width and rank controls")
@@ -238,16 +252,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     ceiling = ORDERED_BUDGET if args.ordered_gray else FACTORIAL_BUDGET if args.factorial else MAX_BUDGET
     if args.live:
-        if not (args.ordered_gray or args.color_count or args.rank_repeat or args.factorial or args.suppression
-                or args.ranks or args.width or args.hanoi):
-            parser.error("Select the approved run with --ordered-gray, --color-count, --rank-repeat, --factorial, "
-                         "--suppression, --ranks, --width or --hanoi")
+        if not (args.one_turn or args.ordered_gray or args.color_count or args.rank_repeat or args.factorial
+                or args.suppression or args.ranks or args.width or args.hanoi):
+            parser.error("Select the approved run with --one-turn, --ordered-gray, --color-count, "
+                         "--rank-repeat, --factorial, --suppression, --ranks, --width or --hanoi")
         if not args.confirm_live_spend or Decimal(args.max_spend_usd or "0") != ceiling:
             parser.error(f"Live mode requires --confirm-live-spend --max-spend-usd {ceiling}")
     elif args.confirm_live_spend or args.max_spend_usd is not None:
         parser.error("Spend flags require --live")
     workspace = load_workspace()
-    if args.ordered_gray:
+    if args.one_turn:
+        load, tasks = load_one_turn_design, "10 starts, image and text, 2 models, one reply each, no retries"
+    elif args.ordered_gray:
         load, tasks = load_ordered_design, "20 boards, 8 palettes, 2 models, 16 rounds, no retries"
     elif args.color_count:
         load, tasks = load_color_count_design, "3 disk palettes, 4 to 7 disks, 2 models, no retries"

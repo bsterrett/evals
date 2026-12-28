@@ -864,3 +864,11 @@ and 32 later attempts per image and model, zero-count optimal first moves
 went from 158/192 to 297/384 for 6.3 and from 105/192 to 244/384 for 6.2.
 These selected checks are separate from the games. The earlier study
 did not measure completion.
+
+## Complete solutions in one reply
+
+The user approved one 40-request run of `visual-one-turn-dev-v1` on 2026-12-28 with a $3.00 total ceiling.
+
+- **Question.** Can each Astra return a legal, complete solution with zero reported reasoning tokens in one reply? Do the models undo fewer moves when the preceding moves are in the reply?
+- **User's prediction.** “I expect this to make performance worse, mostly because it is more work in one turn. But it might reduce "thrashing" where a model makes a move and then attempts to undo it - I believe I remember seeing that.”
+- **Inspect.** In the [development probe](../README.md#complete-solutions-in-one-reply), inspect suppression, format, strict and optimal solves, legal moves before stopping, immediate undos and opportunities to undo. Historical comparisons are descriptive.

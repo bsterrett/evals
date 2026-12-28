@@ -17,11 +17,18 @@ from .board import distance, legal_moves, optimal_moves, stacks
 
 MAX_BUDGET = Decimal("3.00")
 MODEL_IDS = ["gpt-6.3-astra", "gpt-6.2-astra"]
-MOVE = (
+RULES = (
     "Move the whole tower to peg C in as few moves as possible. A move transfers only the "
     "top disk from one peg to a different peg. Never put a larger disk on a smaller disk. "
+)
+MOVE = RULES + (
     "Give only your next move, as MOVE followed by the source and destination peg letters, "
     "separated by single spaces. No other text."
+)
+ONE_TURN = RULES + (
+    "Give the complete solution in this reply, one move per line. On each line write MOVE "
+    "followed by the source and destination peg letters, separated by single spaces. "
+    "Stop as soon as all disks are on C. No other text."
 )
 READ = (
     "Read the board. For each disk from smallest to largest, give its peg letter. "
@@ -156,7 +163,7 @@ def request_for(trial: Trial, state: str, config: dict) -> GenerationRequest:
     if trial.arm is not None:
         system = config["prompts"][trial.arm]
     return GenerationRequest(
-        stage=trial.task, prompt=prompt + (READ if trial.task == "read" else MOVE),
+        stage=trial.task, prompt=prompt + {"read": READ, "one-turn": ONE_TURN}.get(trial.task, MOVE),
         system=system,
         image_png=image, max_output_tokens=config["max_output_tokens"],
     )

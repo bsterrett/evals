@@ -7,6 +7,36 @@ Astra comparison. The [findings note](notes/findings.md) records the user's
 position on each probe. GPT-6 (Codex) prepared the implementation and these
 instructions with GPT-6 subagents.
 
+## Complete solutions in one reply
+
+The [one-turn development probe](notes/findings.md#complete-solutions-in-one-reply)
+uses both Astras at low effort, with one reply per input and no retries.
+The [cases and system instruction](data/one-turn.toml) adapt `fable_05`
+to allow a complete list of moves. The user message asks for one
+`MOVE X Y` per line. Only the initial board is supplied. Earlier
+output moves are available to the model as it continues its reply.
+
+The [schedule and scorer](../../src/visual_hanoi/one_turn.py) use five
+development starts and their A/B counterparts. Two have three disks,
+six have four and two have five. Each appears as an unnumbered image
+and exact text. Shuffle starts, keep models adjacent, balance which
+view comes first and reverse model order between views. The three- and
+four-disk images reuse the earlier session with the matching text game.
+This preserves historical inputs but colors can differ across A/B
+counterparts. The five-disk pair comes from the earlier color and
+count probe and lacks a historical game comparison.
+
+Replay each verified zero-count answer until its first invalid line,
+illegal move, the goal or twice the shortest distance. A solve requires
+the whole reply to end at the goal within that limit. Optimal solves
+take exactly the minimum. Retain every assignment in the denominator.
+An early stop, positive count, refusal or text after the goal earns no
+solve credit. Unverified usage or an operational failure halts the run
+for inspection. Record [immediate reversals](notes/complete-games-v1.md#immediate-reversals)
+in the executable prefix and report how many replies offered at least
+one opportunity. No separate hint about reversals goes to the models.
+Comparisons with earlier runs also vary in time and instructions.
+
 ## Complete games across four sessions
 
 The [game design](notes/complete-games-proposal.md) incorporates a
@@ -418,6 +448,8 @@ uv sync --frozen --extra providers --extra visual-hanoi
 uv run --no-sync python -m visual_hanoi.probe
 uv run --no-sync python -m unittest discover -s tests/experiments/visual_hanoi -v
 uv run --no-sync python -m visual_hanoi.probe --dry-run
+uv run --no-sync python -m visual_hanoi.probe --one-turn
+uv run --no-sync python -m visual_hanoi.probe --one-turn --dry-run
 uv run --no-sync python -m visual_hanoi.probe --width
 uv run --no-sync python -m visual_hanoi.probe --width --dry-run
 uv run --no-sync python -m visual_hanoi.probe --ranks

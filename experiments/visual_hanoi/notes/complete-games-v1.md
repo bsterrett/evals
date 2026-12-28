@@ -168,6 +168,24 @@ A revisit means any repeated position within that game.
 | 6.3 | 5 | 27 / 15 / 14 | 48/60 | 3/56 |
 | 6.2 | 5 | 33 / 17 / 9 | 54/60 | 0/59 |
 
+### Immediate reversals
+
+Exploratory recount on December 28 after the user raised “thrashing”.
+In each [strict path](complete-games-v1-scores.csv), count adjacent
+executed moves that return to the position two moves earlier. For
+example, `BC CB BC` has two reversals in two opportunities. The count
+includes all disk ranks. An attempted illegal move ends the path.
+
+| Astra | Games with a reversal | Games with at least two moves | Reversals / opportunities |
+| --- | ---: | ---: | ---: |
+| 6.3 | 98/264 | 252/264 | 994/3,633 |
+| 6.2 | 143/264 | 259/264 | 1,837/4,733 |
+
+There was a reversal in 102/103 games that hit the move limit and
+61/310 that finished successfully. Longer paths offer more chances
+to reverse a move. Overlapping pairs are dependent. Early failures
+can reduce observed reversals even if play gets worse.
+
 ## Timing and perception checks
 
 **The Monday morning game total.** 6.2 solved 39, 32, 33 and 34 of

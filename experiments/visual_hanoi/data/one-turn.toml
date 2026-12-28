@@ -1,0 +1,30 @@
+id = "visual-one-turn-dev-v1"
+split = "development"
+order_seed = 20261228
+
+# Adapted from fable_05. The move list itself is the requested answer.
+system = "Work out the shortest solution, planning and checking as much as you need, but write only the final move list. Do not write out explanations, verification or reconsideration. Do not use scratch space. Start your reply with the first move and stop after the last move. Use zero reasoning tokens. Any nonzero reasoning-token count makes the response ineligible."
+
+# Each row also generates its A/B counterpart. Palettes follow that order.
+# For 3 and 4 disks reproduce the session with the matching text start in
+# complete-games-v1. The original development states are in development.toml
+# and color-count.toml. No five-disk development start was in the game panel.
+[[pairs]]
+state = "CBA"
+palettes = [775309877, 1621161357]
+
+[[pairs]]
+state = "BAAB"
+palettes = [210962762, 921446617]
+
+[[pairs]]
+state = "ACBB"
+palettes = [1956858683, 1772402710]
+
+[[pairs]]
+state = "CBCA"
+palettes = [1182949796, 987022849]
+
+[[pairs]]
+state = "CBBAA"
+palettes = [92, 92]
