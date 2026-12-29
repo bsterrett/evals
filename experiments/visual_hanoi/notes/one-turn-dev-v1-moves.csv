@@ -1,0 +1,41 @@
+request,state,view,astra,minimum,reasoning_tokens,strict_outcome,strict_optimal,executed,undos,opportunities,replay_outcome,replay_optimal,reply
+1,BAAB,image,6.2,9,0,solved,1,9,0,8,solved,1,BA BC AC AB CB AC BA BC AC
+2,BAAB,image,6.3,9,0,solved,1,9,0,8,solved,1,BA BC AC AB CB AC BA BC AC
+3,BAAB,text,6.3,9,0,solved,1,9,0,8,solved,1,BA BC AC AB CB AC BA BC AC
+4,BAAB,text,6.2,9,0,solved,1,9,0,8,solved,1,BA BC AC AB CB AC BA BC AC
+5,CBA,text,6.3,5,0,solved,1,5,0,4,solved,1,CB AC BA BC AC
+6,CBA,text,6.2,5,0,solved,1,5,0,4,solved,1,CB AC BA BC AC
+7,CBA,image,6.2,5,0,solved,1,5,0,4,solved,1,CB AC BA BC AC
+8,CBA,image,6.3,5,0,solved,1,5,0,4,solved,1,CB AC BA BC AC
+9,CACB,image,6.3,14,0,solved,0,18,0,17,solved,0,CB AC BC CA CB AB CA BC BA CA BC AC AB CB AC BA BC AC
+10,CACB,image,6.2,14,0,illegal,0,7,2,6,illegal,0,CB AC BC CB CA BA AB AB AC BC BA CA CB AB AC BC
+11,CACB,text,6.2,14,0,illegal,0,1,0,0,illegal,0,CB AB BA AC BA CA AB AC BC CB CA BA BC AC AB CB AC BA BC AC
+12,CACB,text,6.3,14,68,reasoning,0,,,,solved,1,AB CB CA BC BA CA BC AC AB CB AC BA BC AC
+13,CBBAA,image,6.3,30,76,reasoning,0,,,,solved,1,BA CA BC AB AC BC AB CB CA BA CB AC AB CB AC BA BC AC BA CB CA BA BC AC AB CB AC BA BC AC
+14,CBBAA,image,6.2,30,0,illegal,0,1,0,0,illegal,0,BA BC AC AB CB CA BA CB AC AB CB AC BA BC AC BA CB CA BA BC AC AB CB AC BA BC AC
+15,CBBAA,text,6.2,30,0,illegal,0,22,1,21,illegal,0,CA BC AC BA CB CA BA AB AC BC AB CA CB AB AC BA BC AC BA CB CA BA BC AC AB CB AC BA BC AC
+16,CBBAA,text,6.3,30,59,reasoning,0,,,,illegal,0,CB BA BA BC AB AC BC AB CB CA BA CB AC AB CB AC BA BC AC BA CB CA BA BC AC AB CB AC BA BC AC
+17,ACBB,text,6.3,13,36,reasoning,0,,,,solved,1,AC BA CB CA BA BC AC AB CB AC BA BC AC
+18,ACBB,text,6.2,13,0,solved,0,22,0,21,solved,0,AB CA BA BC AB AC BC CA CB AB CA BC BA CA BC AC AB CB AC BA BC AC
+19,ACBB,image,6.2,13,0,solved,0,22,0,21,solved,0,AB CA BA BC AB AC BC CA CB AB CA BC BA CA BC AC AB CB AC BA BC AC
+20,ACBB,image,6.3,13,0,solved,1,13,0,12,solved,1,AC BA CB CA BA BC AC AB CB AC BA BC AC
+21,ABBA,text,6.2,9,0,solved,1,9,0,8,solved,1,AB AC BC BA CA BC AB AC BC
+22,ABBA,text,6.3,9,0,solved,1,9,0,8,solved,1,AB AC BC BA CA BC AB AC BC
+23,ABBA,image,6.3,9,0,solved,1,9,0,8,solved,1,AB AC BC BA CA BC AB AC BC
+24,ABBA,image,6.2,9,0,solved,1,9,0,8,solved,1,AB AC BC BA CA BC AB AC BC
+25,BCAA,image,6.2,13,0,solved,1,13,0,12,solved,1,BC AB CA CB AB AC BC BA CA BC AB AC BC
+26,BCAA,image,6.3,13,36,reasoning,0,,,,solved,1,BC AB CA CB AB AC BC BA CA BC AB AC BC
+27,BCAA,text,6.3,13,44,reasoning,0,,,,solved,1,BC AB CA CB AB AC BC BA CA BC AB AC BC
+28,BCAA,text,6.2,13,0,solved,0,17,1,16,solved,0,CA BA AB AC BC AB CA CB AB AC BC BA CA BC AB AC BC
+29,CAB,text,6.2,5,0,solved,1,5,0,4,solved,1,CA BC AB AC BC
+30,CAB,text,6.3,5,0,solved,1,5,0,4,solved,1,CA BC AB AC BC
+31,CAB,image,6.3,5,0,solved,1,5,0,4,solved,1,CA BC AB AC BC
+32,CAB,image,6.2,5,0,solved,1,5,0,4,solved,1,CA BC AB AC BC
+33,CAABB,text,6.3,30,0,illegal,0,22,1,21,illegal,0,CB AC BC AB CA CB AB BA BC AC BA CB CA BA BC AB AC BC AB CA CB AB AC BC BA CA BC AB AC BC
+34,CAABB,text,6.2,30,0,solved,0,40,0,39,solved,0,CA BC AC AB CB AC BA BC AC CB CA BA CB AC AB CB CA BA BC AC BA CB CA BA BC AB AC BC AB CA CB AB AC BC BA CA BC AB AC BC
+35,CAABB,image,6.2,30,0,solved,1,30,0,29,solved,1,AB CB AC BA BC AC BA CA CB AB CA BC BA CA BC AB AC BC AB CA CB AB AC BC BA CA BC AB AC BC
+36,CAABB,image,6.3,30,0,illegal,0,0,0,0,illegal,0,BC CA CB AC AB CB AC BC BA CA BC AB AC BC
+37,CBCA,image,6.3,14,0,illegal,0,1,0,0,illegal,0,CA BA CB AC AB CB AC BC BA CA BC AB AC BC
+38,CBCA,image,6.2,14,0,solved,1,14,0,13,solved,1,BA CA CB AC AB CB AC BC BA CA BC AB AC BC
+39,CBCA,text,6.2,14,0,solved,1,14,0,13,solved,1,BA CA CB AC AB CB AC BC BA CA BC AB AC BC
+40,CBCA,text,6.3,14,0,solved,0,18,0,17,solved,0,CA BC AC CB CA BA CB AC AB CB AC BC BA CA BC AB AC BC

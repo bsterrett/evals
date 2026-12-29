@@ -872,3 +872,44 @@ The user approved one 40-request run of `visual-one-turn-dev-v1` on 2026-12-28 w
 - **Question.** Can each Astra return a legal, complete solution with zero reported reasoning tokens in one reply? Do the models undo fewer moves when the preceding moves are in the reply?
 - **User's prediction.** “I expect this to make performance worse, mostly because it is more work in one turn. But it might reduce "thrashing" where a model makes a move and then attempts to undo it - I believe I remember seeing that.”
 - **Inspect.** In the [development probe](../README.md#complete-solutions-in-one-reply), inspect suppression, format, strict and optimal solves, legal moves before stopping, immediate undos and opportunities to undo. Historical comparisons are descriptive.
+
+**User's transcript review, December 29.** “I'm analyzing this on a phone so it's harder to compare. Some aspects of the comparator aren't working properly through the phone app. But I am noticing at least some divergence between solutions given by 6.2 and 6.3 where more than a dozen moves are required.”
+
+**Exploratory.** All eight pairs requiring five or nine moves produced
+identical, optimal answers. At 13, 14 or 30 moves, the two replies
+differed in 11/12 pairs, nine from the first move. This split comes
+from the user's review. Under strict scoring 6.3 solved 11/20 (nine
+optimally) and 6.2 solved 16/20 (12 optimally). Six 6.3 replies had
+positive reasoning counts, all on longer puzzles. Five were optimal
+when replayed without the token rule, bringing 6.3 to 16 solves and
+14 optimal. All 6.2 counts were zero. The [move lists](one-turn-dev-v1-moves.csv)
+encode each line as source then destination. The replay columns ignore
+only the reasoning rule. Blank strict path metrics denote positive counts.
+
+On the 16 inputs per model matched to [earlier games](complete-games-v1.md),
+strict solves changed from 14 to 11 for 6.3 and 12 to 14 for 6.2.
+Immediate reversals fell from 19/163 to 0/94 opportunities for 6.3
+and from 61/191 to 3/150 for 6.2. All 16 earlier games per model
+offered an opportunity, versus 11 and 15 one-turn replies respectively.
+Timing, instructions and how far each legal sequence ran also changed.
+The four five-disk inputs per model lack earlier game matches.
+
+**Follow-up on immediate reversals.** The user observed that “6.2 will
+still engage in undos even when solving the whole game in one turn.”
+In text request 28, 6.2 took `BCAA` through `BAAA`, `AAAA`, `BAAA`
+and back to `BCAA`. The third move reversed the second and began a
+shortest 15-move solution from the full stack on A. The last 13 moves
+exactly matched the entire turn-by-turn solution in
+[`s2-b5-02`](complete-games-v1-scores.csv). Both reported zero
+reasoning tokens. This reversal was locally optimal after the detour.
+It cannot tell us whether the model recognized the reversal. The
+[earlier runner](../../../src/visual_hanoi/game_runner.py) supplied
+the current board without history. The [one-reply task](../data/one-turn.toml)
+supplied the initial board and no simulator updates during generation.
+
+Run `20261228T194304Z-visual-one-turn-dev-v1-live-a3c91059` used
+`76fc3ccace96d88161fd14435d839e0f8151f43c`. All 40 requests settled
+for $0.235032. The local raw log under
+`artifacts/runs/visual_hanoi/<run-id>/events.jsonl` has SHA-256
+`782da94dc3d94d3bd7180a1fe96584e2e53daded512723669bb52921be4d8dd1`.
+The saved scores matched replay and an independent stack simulation.
