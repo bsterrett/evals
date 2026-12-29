@@ -913,3 +913,11 @@ for $0.235032. The local raw log under
 `artifacts/runs/visual_hanoi/<run-id>/events.jsonl` has SHA-256
 `782da94dc3d94d3bd7180a1fe96584e2e53daded512723669bb52921be4d8dd1`.
 The saved scores matched replay and an independent stack simulation.
+
+## Move history in turn-by-turn play
+
+The user approved one 16-game run of `visual-move-history-dev-v1` on 2026-12-29 with up to 424 requests and a $3.00 total ceiling.
+
+- **Question.** The user asked “Can we do a turn by turn experiment where each turn contains previous moves?”
+- **User's prediction.** “I expect this to reduce thrashing, but not eliminate it. I expect this to benefit 6.2 more given it's thrash rates.”
+- **Inspect.** In [paired development games](../README.md#move-history-in-turn-by-turn-play), compare repeated cycles, immediate reversals, opportunities, early stops, suppression, strict solves and optimal solves with and without the model's own executed moves.

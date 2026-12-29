@@ -186,6 +186,14 @@ There was a reversal in 102/103 games that hit the move limit and
 to reverse a move. Overlapping pairs are dependent. Early failures
 can reduce observed reversals even if play gets worse.
 
+An exploratory recount on December 29 distinguished immediate undos
+from two consecutive round trips, such as `BC CB BC CB`. At least one
+such cycle appeared in 106/264 games for 6.2 and 62/264 for 6.3.
+They appeared in 99/103 games that hit the move cap and 21/310 games
+that finished successfully. Across both models, 1,162 of 2,831 individual
+undos reduced the shortest remaining distance. This motivated the
+[move-history question](findings.md#move-history-in-turn-by-turn-play).
+
 ## Timing and perception checks
 
 **The Monday morning game total.** 6.2 solved 39, 32, 33 and 34 of

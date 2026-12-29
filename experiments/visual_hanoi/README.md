@@ -7,6 +7,44 @@ Astra comparison. The [findings note](notes/findings.md) records the user's
 position on each probe. GPT-6 (Codex) prepared the implementation and these
 instructions with GPT-6 subagents.
 
+## Move history in turn-by-turn play
+
+The [development probe](notes/findings.md#move-history-in-turn-by-turn-play)
+compares the current board alone with the current board plus all earlier
+executed moves. The [runner](../../src/visual_hanoi/move_history.py)
+uses the four longer four-disk [development starts](data/one-turn.toml)
+and their previous image palettes. ACBB and BCAA take at least 13 moves.
+CBCA and CACB take at least 14. Both orders of pegs A and B occur.
+Several of these starts showed loops in earlier play, so the rates
+cannot estimate prevalence across four-disk puzzles.
+
+Each Astra supplies one opening move per board. Both conditions start
+from that same reply. This avoids attributing differences in the opening
+to history that neither model has yet seen. An invalid opening ends
+both paths. Report how many of the eight comparisons reached turn two.
+From that turn on, interleave the four paths on each board, reversing
+order each turn. The board-only arm retains the original prompt. The
+other adds its own chronological list of executed moves before the
+rules. No prior images, commentary, hints or provider conversation
+state carry over. Paths can diverge, so later boards can differ.
+The extra words and tokens are part of this intervention.
+
+Both conditions use the unnumbered camera, low effort and `fable_05`.
+Use strict first attempts only, without retries. A positive reasoning
+count, refusal, malformed reply or illegal move ends the game. Missing
+or inconsistent usage and operational errors halt the run. A solve
+requires completion within twice the minimum, an optimal solve exactly
+the minimum. Keep all 16 paths in the denominator. Count a repeated
+cycle when the same disk makes two consecutive round trips between the
+same pegs. Also count immediate undos and opportunities. Show how many
+paths executed at least two and at least four moves, as an early failure
+can preclude either behavior. Report paired changes per model. A fall in
+cycles and a rise in solves are separate outcomes.
+
+Eight shared openings give 208 calls for shortest play and at most
+424 calls. The same $3 ceiling covers all 16 paths and can stop the
+probe earlier. The sample is exploratory, with four pairs per model.
+
 ## Complete solutions in one reply
 
 The [one-turn development probe](notes/findings.md#complete-solutions-in-one-reply)
@@ -450,6 +488,8 @@ uv run --no-sync python -m unittest discover -s tests/experiments/visual_hanoi -
 uv run --no-sync python -m visual_hanoi.probe --dry-run
 uv run --no-sync python -m visual_hanoi.probe --one-turn
 uv run --no-sync python -m visual_hanoi.probe --one-turn --dry-run
+uv run --no-sync python -m visual_hanoi.probe --move-history
+uv run --no-sync python -m visual_hanoi.probe --move-history --dry-run
 uv run --no-sync python -m visual_hanoi.probe --width
 uv run --no-sync python -m visual_hanoi.probe --width --dry-run
 uv run --no-sync python -m visual_hanoi.probe --ranks

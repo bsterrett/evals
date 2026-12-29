@@ -26,6 +26,7 @@ from .color_count import STUDY as COLOR_COUNT_ID, disk_choices, load_color_count
 from .design import MAX_BUDGET, Trial, inspect_response, load_design, load_rank_design, reasoning_status, request_for
 from .factorial import BUDGET as FACTORIAL_BUDGET, STUDY as FACTORIAL_ID, load_factorial_design
 from .factorial_analysis import analyze as analyze_factorial
+from .move_history import STUDY as HISTORY_ID, history_games, load_history_design
 from .one_turn import load_one_turn_design, oracle_solution, score_plan
 from .ordered_gray import BUDGET as ORDERED_BUDGET, STUDY as ORDERED_ID, load_ordered_design
 from .ordered_analysis import analyze as analyze_ordered
@@ -177,6 +178,17 @@ def write_transcripts(session: RunSession) -> None:
     (session.run_dir / "transcripts.md").write_text("\n".join(lines), encoding="utf-8")
 
 
+def _results(session, trials, config):
+    if config["id"] == HISTORY_ID:
+        yield from history_games(session, config, trials, save_image)
+        return
+    for trial in trials:
+        if isinstance(trial, WidthTrial):
+            yield compare_width(session, trial, config)
+        else:
+            yield play(session, trial, config)
+
+
 def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTrial], session: RunSession) -> None:
     revision = git_provenance(root)
     if not session.dry_run:
@@ -202,11 +214,7 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
     completed = False
     try:
         with session.accounting():
-            for trial in trials:
-                if isinstance(trial, WidthTrial):
-                    result = compare_width(session, trial, config)
-                else:
-                    result = play(session, trial, config)
+            for result in _results(session, trials, config):
                 append_jsonl(session.results_path, result)
                 results.append(result)
                 if result["outcome"] == "unverified":
@@ -235,6 +243,7 @@ def run(root: Path, config: dict, data: dict, trials: list[Trial] | list[WidthTr
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     task = parser.add_mutually_exclusive_group()
+    task.add_argument("--move-history", action="store_true", help="compare current board with and without past moves")
     task.add_argument("--one-turn", action="store_true", help="ask for a whole game in one reply")
     task.add_argument("--ordered-gray", action="store_true", help="test grayscale, brightness order and repeatability")
     task.add_argument("--color-count", action="store_true", help="compare disk colors and disk counts")
@@ -252,16 +261,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     ceiling = ORDERED_BUDGET if args.ordered_gray else FACTORIAL_BUDGET if args.factorial else MAX_BUDGET
     if args.live:
-        if not (args.one_turn or args.ordered_gray or args.color_count or args.rank_repeat or args.factorial
-                or args.suppression or args.ranks or args.width or args.hanoi):
-            parser.error("Select the approved run with --one-turn, --ordered-gray, --color-count, "
+        if not (args.move_history or args.one_turn or args.ordered_gray or args.color_count
+                or args.rank_repeat or args.factorial or args.suppression or args.ranks or args.width or args.hanoi):
+            parser.error("Select the approved run with --move-history, --one-turn, --ordered-gray, --color-count, "
                          "--rank-repeat, --factorial, --suppression, --ranks, --width or --hanoi")
         if not args.confirm_live_spend or Decimal(args.max_spend_usd or "0") != ceiling:
             parser.error(f"Live mode requires --confirm-live-spend --max-spend-usd {ceiling}")
     elif args.confirm_live_spend or args.max_spend_usd is not None:
         parser.error("Spend flags require --live")
     workspace = load_workspace()
-    if args.one_turn:
+    if args.move_history:
+        load, tasks = load_history_design, "4 boards, 2 models, 2 conditions, shared openings, up to 424 calls"
+    elif args.one_turn:
         load, tasks = load_one_turn_design, "10 starts, image and text, 2 models, one reply each, no retries"
     elif args.ordered_gray:
         load, tasks = load_ordered_design, "20 boards, 8 palettes, 2 models, 16 rounds, no retries"
