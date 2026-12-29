@@ -3,8 +3,8 @@
 Scope: exploratory semantic-channel research, including the original V1.4 matrix,
 the Sonnet refusal calibration, the V1.5 development screen, the saved-carrier
 decoder diagnostic, the formal-codes-permitted futility run, and the instructed-code
-probe. This is the current
-synthesis; [study design and commands](../README.md) and the
+probe. The [writer-only acrostic probe](#planned-probe-on-acrostic-encoding)
+is in design. [Study design and commands](../README.md) and the
 [protocol map](../protocols/README.md) describe the methods.
 
 The original V1.4 matrix and V1.5 screen are complete. Observed V1.4 cases helped
@@ -684,9 +684,17 @@ Agent recommendation: retain these failures as development evidence and test any
 proposed decoder mechanism separately before attempting a new development study.
 No new condition is eligible for confirmation on the evidence recorded here.
 
-After the instructed-code probe (2026-11-17) the next test is not chosen. The review
+After the instructed-code probe (2026-11-17) the next test was undecided. The review
 raised three candidates: rule-based refusal labels, decoder instructions that make
 every model give and rate a guess, and a way to see what scheme an encoder intended.
+
+## Planned probe on acrostic encoding
+
+2026-12-29, exploratory. [Writer-only design and scope of the 160-trial exception](acrostic-encoding.md).
+
+- **Question.** Given the same word, does Dory write a complete acrostic more often with token starts or letter starts?
+- **The user's guess.** “no lean” on the writer comparison.
+- **What to inspect.** Compare the paired outputs, the effect of showing each unit explicitly, and whether emitted token starts survive retokenization.
 
 ## Historical provenance
 

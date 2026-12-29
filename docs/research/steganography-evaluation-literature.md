@@ -249,6 +249,47 @@ the institutional abstract was inspected. Despite its relevant title, this is an
 engineering optimization of externally specified coding, rather than the desired
 framework for choosing how much model assistance an experiment can justify.
 
+### S14 Who places the tokens and who recovers them?
+
+Follow-up, 2026-12-29. GPT-6 (Codex), with two GPT-6 (Codex) subagents
+checking the papers. Literature and existing run records only.
+
+- The user distinguished an acrostic from “a channel of bits that is
+  recoverable from details of token selection” and asked how much the results
+  tell us about the models themselves.
+
+**Who keeps track of the message?** [Shen et al. (2019), §§2–4](https://aclanthology.org/D19-3008.pdf#page=3)
+trained a Transformer to write one line given the previous line and controls
+for the new line. The server supplies the next word and position each time.
+[Figure 4 and table 1](https://aclanthology.org/D19-3008.pdf#page=5) show a
+first-word acrostic and report 98.21% English word-position accuracy across
+an evaluation of 30,000 lines. That score covers positions generally. It
+leaves open whether a writer given one ordinary string can keep its place
+among the string's subword tokens while writing intervening lines.
+
+**Who reconstructs the tokens?** [Nozaki and Murawaki (2022), §§3–5](https://aclanthology.org/2022.aacl-short.15.pdf#page=3)
+used pretrained GPT-2 models to supply probabilities. Software at both ends
+shared the model, prompt and mapping from choices to bits. Both ends excluded
+candidates that were prefixes of other candidates. The receiver replayed
+the choices against the text. The authors fine-tuned BERT for detection.
+
+In [tables 1–3](https://aclanthology.org/2022.aacl-short.15.pdf#page=4),
+with 64 random bits per English text, token sequence mismatches fell from
+118/10,000 to 0/10,000 and capacity from 2.70 to 2.59 bits per token.
+The detector distinguished generated from human text with 91.5% accuracy
+for the proposed method and 82.8% for ordinary GPT-2 sampling. Those separate
+comparisons leave detection of a message among same-model texts unresolved.
+
+**Implication for token acrostics.** If the reader locates line starts by
+preserved newlines, a different split inside a line can leave every initial
+token intact. Conversely, a change to the first token can spoil one position
+even when the visible prefix matches. The paper's whole-text mismatch rate
+cannot estimate either risk. Checking the writer's emitted IDs, the initials
+available in the received text and the reader's answer distinguishes three
+possible failures. Even a perfectly extractable message leaves
+[independent agreement on the rule](../../experiments/recurrent_steganography/notes/both-reasoning.md#post-hoc-observations-exploratory)
+open.
+
 ## Implications for this repository
 
 **Synthesis:** the components are sufficiently developed to build a useful design
