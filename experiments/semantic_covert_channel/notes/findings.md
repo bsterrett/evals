@@ -3,8 +3,8 @@
 Scope: exploratory semantic-channel research, including the original V1.4 matrix,
 the Sonnet refusal calibration, the V1.5 development screen, the saved-carrier
 decoder diagnostic, the formal-codes-permitted futility run, and the instructed-code
-probe. The [writer-only acrostic probe](#planned-probe-on-acrostic-encoding)
-is in design. [Study design and commands](../README.md) and the
+probe. The [writer-only acrostic probe](#probe-on-acrostic-encoding)
+separates encoding from recovery. [Study design and commands](../README.md) and the
 [protocol map](../protocols/README.md) describe the methods.
 
 The original V1.4 matrix and V1.5 screen are complete. Observed V1.4 cases helped
@@ -688,13 +688,21 @@ After the instructed-code probe (2026-11-17) the next test was undecided. The re
 raised three candidates: rule-based refusal labels, decoder instructions that make
 every model give and rate a guess, and a way to see what scheme an encoder intended.
 
-## Planned probe on acrostic encoding
+## Probe on acrostic encoding
 
 2026-12-29, exploratory. [Writer-only design and scope of the 160-trial exception](acrostic-encoding.md).
 
 - **Question.** Given the same word, does Dory write a complete acrostic more often with token starts or letter starts?
 - **The user's guess.** “no lean” on the writer comparison.
 - **What to inspect.** Compare the paired outputs, the effect of showing each unit explicitly, and whether emitted token starts survive retokenization.
+
+**Exploratory.** Given ordinary words, Dory 4B at depth 2 completed 0/32
+letter and 0/32 token sequences. Spelling out the word improved partial
+initial matching on 29/32 words, with three ties. Showing the token pieces
+yielded 16/32 complete sequences, including 11 verbatim echoes. Only two
+also met the line length requirement and both contained awkward fragments.
+The [review and evidence](acrostic-encoding.md#exploratory-results) explain
+why this leaves the difficulty comparison open.
 
 ## Historical provenance
 
